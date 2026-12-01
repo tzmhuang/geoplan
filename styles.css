@@ -271,6 +271,38 @@ h4 {
   line-height: 1.18;
 }
 
+.publication-authors {
+  margin-top: 24px;
+  font-size: 1.125rem;
+}
+
+.author-row,
+.publication-affiliations {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 20px;
+}
+
+.author-row + .author-row {
+  margin-top: 4px;
+}
+
+.publication-affiliations {
+  margin-top: 12px;
+  font-size: 1rem;
+}
+
+.author-row > span,
+.publication-affiliations > span {
+  white-space: nowrap;
+}
+
+.publication-authors sup,
+.publication-affiliations sup {
+  font-size: .7em;
+}
+
 .hero .publication-links {
   margin-top: 24px;
 }
