@@ -1,0 +1,10 @@
+# Local asset-generation tools and export documentation.
+/scripts/
+/assets/hugsim/README.md
+
+# Local previews, caches, and editor artifacts.
+/previews/
+__pycache__/
+*.py[cod]
+.DS_Store
+*.log

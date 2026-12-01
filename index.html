@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="GeoPlan directly adapts a geometric foundation model into a driving planner. Geometric planning, self-distillation, label efficiency, and driving benchmark results.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="GeoPlan: Geometric Foundation Model as a Planner">
+  <meta property="og:description" content="Trajectory planning with a geometric foundation model and privileged self-distillation from unposed driving videos.">
+  <title>GeoPlan · Geometric Foundation Model as a Planner</title>
+  <link rel="icon" href="assets/branding/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav class="nav container" aria-label="Main navigation">
+      <details class="section-menu">
+        <summary aria-label="Sections"><span class="menu-icon" aria-hidden="true"><span></span><span></span><span></span></span></summary>
+        <nav aria-label="Page sections">
+          <ul class="section-menu-list">
+            <li><a href="#abstract">Abstract</a></li>
+            <li><a href="#method">Method</a><ul>
+              <li><a href="#method-overview">Overview</a></li>
+              <li><a href="#gfm-planner">I. Turning a GFM into a planner</a></li>
+              <li><a href="#self-distillation">II. Self-distillation</a></li>
+              <li><a href="#unposed-data">III. Using unposed driving data</a></li>
+            </ul></li>
+            <li><a href="#results">Experiment results</a><ul>
+              <li><a href="#planning-performance">Planning performance</a></li>
+              <li><a href="#label-efficiency">Label efficiency</a></li>
+              <li><a href="#scaling">Pretraining scale</a></li>
+            </ul></li>
+            <li><a href="#qualitative-results">Qualitative examples</a><ul>
+              <li><a href="#examples">Effect of self-distillation</a></li>
+              <li><a href="#baseline-examples">Label efficiency · 1% labels</a></li>
+              <li><a href="#hugsim">Closed-loop driving · HUGSIM</a></li>
+            </ul></li>
+            <li><a href="#citation">BibTeX</a></li>
+          </ul>
+        </nav>
+      </details>
+      <a class="wordmark" href="#">Geo<span>Plan</span></a>
+      <div class="nav-publication-links">
+        <a href="https://arxiv.org/" target="_blank" rel="noopener" data-paper-link>arXiv</a>
+        <a href="https://github.com/" target="_blank" rel="noopener" data-code-link>Code</a>
+      </div>
+    </nav>
+  </header>
+  <main id="main">
+    <section class="hero" aria-labelledby="paper-title">
+      <div class="hero-body container">
+        
+        <h1 class="publication-title" id="paper-title"><span class="project-name">Geo<span>Plan</span></span><span class="paper-title">Geometric Foundation Model as a Planner</span></h1>
+        <div class="publication-links">
+          <a class="button secondary" href="https://arxiv.org/" target="_blank" rel="noopener" data-paper-link><img class="publication-icon" src="assets/branding/arxiv.svg" width="20" height="20" alt="" aria-hidden="true">arXiv</a>
+          <a class="button secondary" href="https://github.com/" target="_blank" rel="noopener" data-code-link><img class="publication-icon" src="assets/branding/github.svg" width="20" height="20" alt="" aria-hidden="true">Code</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="abstract" class="summary-section container" aria-labelledby="abstract-title">
+      <div class="abstract"><h2 id="abstract-title">Abstract</h2><p>We propose GeoPlan, a simple approach that directly adapts the geometric foundation model (GFM) VGGT-Ω into an effective end-to-end planner. By reusing the GFM’s cross-frame processing and camera-pose prediction capabilities, GeoPlan generates future trajectories without an additional planning head. Specifically, we introduce learnable prompts as placeholders for future image frames, enabling the GFM to predict the corresponding camera poses, which form a planned trajectory after scale recovery and coordinate transformation. Architectural compatibility with the original GFM further enables privileged self-distillation from its reconstructions of future frames, improving planning and enabling pre-training on unposed in-the-wild driving videos. Experiments on NAVSIM v1, NAVSIM v2, and HUGSIM demonstrate competitive planning performance, strong label efficiency, and favorable scaling with video pre-training data across trajectory-label budgets.</p></div>
+    </section>
+
+    <hr class="section-divider container">
+    <section id="method" class="section container" aria-labelledby="method-title">
+<div class="section-heading"><h2 id="method-title">Method</h2></div>
+<section id="method-overview" class="method-overview" aria-labelledby="overview-title">
+<div class="section-heading"><h3 id="overview-title">Overview</h3></div>
+      <div class="overview-grid">
+        <figure class="overview-panel">
+          <h4>I. Turning a GFM into a planner</h4>
+          <img src="assets/method/planner.svg" width="340" height="260" alt="History frames and future tokens enter a GFM with LoRA. Its native camera-pose readout produces future poses, which are converted into a trajectory.">
+          <figcaption>Learnable future prompts reuse the GFM’s native camera-pose head for planning.</figcaption>
+        </figure>
+        <figure class="overview-panel">
+          <h4>II. Self-distillation</h4>
+          <img src="assets/method/self-distillation.svg" width="340" height="260" alt="A frozen VGGT-Ω teacher receives history and future images. Its camera-pose and depth predictions supervise those of a student that receives the same history image and future tokens, using VGGT-Ω with LoRA.">
+          <figcaption>Future-frame geometry provides privileged supervision during training.</figcaption>
+        </figure>
+        <figure class="overview-panel">
+          <h4>III. Using unposed driving data</h4>
+          <img src="assets/method/unposed-data.svg" width="340" height="260" alt="Unposed driving videos sit directly above stage 1, self-distillation, on the left. Expert demonstrations sit above stage 2, planning fine-tuning, on the right. An arrow connects stage 1 to stage 2.">
+          <figcaption>Self-distillation on unposed driving videos, followed by fine-tuning on expert demonstrations.</figcaption>
+        </figure>
+      </div>
+</section>
+<section id="gfm-planner" class="subsection theme-section" aria-labelledby="gfm-planner-title">
+<div class="theme-layout">
+        <div class="theme-copy">
+      <div class="section-heading"><h3 id="gfm-planner-title">I. Turning a GFM into a planner</h3><p>GeoPlan predicts future camera poses with the geometric foundation model’s native pose head, instead of adding a separate planning head.</p></div>
+      <p class="theme-description">The highlighted rows compare GFM + Planning Head with GeoPlan without self-distillation. Neither uses extra training data.</p>
+      <!-- BEGIN GFM PLANNER RESULT -->
+<p class="comparison-result"><strong>+0.9 PDMS · +0.4 EPDMS</strong> for GeoPlan relative to GFM + Planning Head.</p>
+<!-- END GFM PLANNER RESULT -->
+        </div>
+        <!-- BEGIN GFM PLANNER COMPARISON -->
+<div class="gfm-comparison" id="planner-comparison">
+<h4>Comparison of GFM-based planners</h4>
+<table aria-describedby="planner-comparison-note"><caption>Comparison of geometric foundation model (GFM)-based planners</caption>
+<thead><tr><th scope="col">Method</th><th scope="col">Extra data</th><th scope="col">PDMS ↑</th><th scope="col">EPDMS ↑</th></tr></thead><tbody>
+<tr class="other-gfm-row"><th scope="row"><a class="method-link" href="https://lfg-ai.github.io/" target="_blank" rel="noopener noreferrer">LFG</a></th><td><span class="extra-data-mark" role="img" aria-label="Uses extra data">✓</span></td><td>85.2</td><td>—</td></tr>
+<tr class="other-gfm-row"><th scope="row"><a class="method-link" href="https://wzzheng.net/DVGT-2/" target="_blank" rel="noopener noreferrer">DVGT-2</a></th><td><span class="extra-data-mark" role="img" aria-label="Uses extra data">✓</span></td><td>90.3</td><td>89.6</td></tr>
+<tr class="other-gfm-row"><th scope="row"><a class="method-link" href="https://yiren-lu.com/project_pages/geowam/" target="_blank" rel="noopener noreferrer">GeoWAM</a></th><td><span class="extra-data-mark" role="img" aria-label="Uses extra data">✓</span></td><td>—</td><td>90.7</td></tr>
+<tr class="focus-row"><th scope="row">GFM + Planning Head</th><td><span class="extra-data-mark" role="img" aria-label="No extra data">✗</span></td><td>88.0</td><td>88.7</td></tr>
+<tr class="focus-row"><th scope="row">GeoPlan</th><td><span class="extra-data-mark" role="img" aria-label="No extra data">✗</span></td><td>88.9</td><td>89.1</td></tr>
+<tr><th scope="row">GeoPlan + SD (NAVSIM)</th><td><span class="extra-data-mark" role="img" aria-label="No extra data">✗</span></td><td>89.6</td><td>89.8</td></tr>
+<tr><th scope="row">GeoPlan + SD (OpenDV)</th><td><span class="extra-data-mark" role="img" aria-label="Uses extra data">✓</span></td><td>91.0</td><td>91.1</td></tr>
+</tbody></table>
+<p class="source-note" id="planner-comparison-note">Table 1 in the paper. GFM: geometric foundation model. SD: self-distillation. Extra data indicates training on data other than <code>navtrain</code>. GeoPlan is denoted as “Ours” in the paper. Higher PDMS and EPDMS are better; a dash indicates an unreported score.</p>
+</div>
+<!-- END GFM PLANNER COMPARISON -->
+          </div>
+</section>
+<section id="self-distillation" class="subsection theme-section" aria-labelledby="self-distillation-title">
+<div class="theme-layout">
+        <div class="theme-copy">
+      <div class="section-heading"><h3 id="self-distillation-title">II. Self-distillation</h3><p>A frozen teacher processes observed and future frames to supervise a student that receives only observed frames and future prompts.</p></div>
+      <p class="theme-description">Camera poses, depth maps, and derived 3D points provide privileged supervision during training. The highlighted rows compare GeoPlan with and without self-distillation on NAVSIM, without extra training data.</p>
+      <!-- BEGIN GFM SD RESULT -->
+<p class="comparison-result"><strong>+0.7 PDMS · +0.7 EPDMS</strong> for GeoPlan + SD (NAVSIM) relative to GeoPlan.</p>
+<!-- END GFM SD RESULT -->
+        </div>
+        <!-- BEGIN GFM SD COMPARISON -->
+<div class="gfm-comparison" id="sd-comparison">
+<h4>Comparison of GFM-based planners</h4>
+<table aria-describedby="sd-comparison-note"><caption>Comparison of geometric foundation model (GFM)-based planners</caption>
+<thead><tr><th scope="col">Method</th><th scope="col">Extra data</th><th scope="col">PDMS ↑</th><th scope="col">EPDMS ↑</th></tr></thead><tbody>
+<tr class="other-gfm-row"><th scope="row"><a class="method-link" href="https://lfg-ai.github.io/" target="_blank" rel="noopener noreferrer">LFG</a></th><td><span class="extra-data-mark" role="img" aria-label="Uses extra data">✓</span></td><td>85.2</td><td>—</td></tr>
+<tr class="other-gfm-row"><th scope="row"><a class="method-link" href="https://wzzheng.net/DVGT-2/" target="_blank" rel="noopener noreferrer">DVGT-2</a></th><td><span class="extra-data-mark" role="img" aria-label="Uses extra data">✓</span></td><td>90.3</td><td>89.6</td></tr>
+<tr class="other-gfm-row"><th scope="row"><a class="method-link" href="https://yiren-lu.com/project_pages/geowam/" target="_blank" rel="noopener noreferrer">GeoWAM</a></th><td><span class="extra-data-mark" role="img" aria-label="Uses extra data">✓</span></td><td>—</td><td>90.7</td></tr>
+<tr><th scope="row">GFM + Planning Head</th><td><span class="extra-data-mark" role="img" aria-label="No extra data">✗</span></td><td>88.0</td><td>88.7</td></tr>
+<tr class="focus-row"><th scope="row">GeoPlan</th><td><span class="extra-data-mark" role="img" aria-label="No extra data">✗</span></td><td>88.9</td><td>89.1</td></tr>
+<tr class="focus-row"><th scope="row">GeoPlan + SD (NAVSIM)</th><td><span class="extra-data-mark" role="img" aria-label="No extra data">✗</span></td><td>89.6</td><td>89.8</td></tr>
+<tr><th scope="row">GeoPlan + SD (OpenDV)</th><td><span class="extra-data-mark" role="img" aria-label="Uses extra data">✓</span></td><td>91.0</td><td>91.1</td></tr>
+</tbody></table>
+<p class="source-note" id="sd-comparison-note">Table 1 in the paper. GFM: geometric foundation model. SD: self-distillation. Extra data indicates training on data other than <code>navtrain</code>. GeoPlan is denoted as “Ours” in the paper. Higher PDMS and EPDMS are better; a dash indicates an unreported score.</p>
+</div>
+<!-- END GFM SD COMPARISON -->
+          </div>
+</section>
+<section id="unposed-data" class="subsection theme-section" aria-labelledby="unposed-data-title">
+<div class="theme-layout">
+        <div class="theme-copy">
+      <div class="section-heading"><h3 id="unposed-data-title">III. Using unposed driving data</h3><p>Privileged self-distillation enables pretraining on OpenDV videos without camera-pose or trajectory annotations.</p></div>
+      <p class="theme-description">The highlighted rows compare GeoPlan + SD (OpenDV) with GeoPlan without self-distillation or extra data. This comparison includes both self-distillation and additional video pretraining.</p>
+      <!-- BEGIN GFM UNPOSED RESULT -->
+<p class="comparison-result"><strong>+2.1 PDMS · +2.0 EPDMS</strong> for GeoPlan + SD (OpenDV) relative to GeoPlan.</p>
+<!-- END GFM UNPOSED RESULT -->
+        </div>
+        <!-- BEGIN GFM UNPOSED COMPARISON -->
+<div class="gfm-comparison" id="unposed-comparison">
+<h4>Comparison of GFM-based planners</h4>
+<table aria-describedby="unposed-comparison-note"><caption>Comparison of geometric foundation model (GFM)-based planners</caption>
+<thead><tr><th scope="col">Method</th><th scope="col">Extra data</th><th scope="col">PDMS ↑</th><th scope="col">EPDMS ↑</th></tr></thead><tbody>
+<tr class="other-gfm-row"><th scope="row"><a class="method-link" href="https://lfg-ai.github.io/" target="_blank" rel="noopener noreferrer">LFG</a></th><td><span class="extra-data-mark" role="img" aria-label="Uses extra data">✓</span></td><td>85.2</td><td>—</td></tr>
+<tr class="other-gfm-row"><th scope="row"><a class="method-link" href="https://wzzheng.net/DVGT-2/" target="_blank" rel="noopener noreferrer">DVGT-2</a></th><td><span class="extra-data-mark" role="img" aria-label="Uses extra data">✓</span></td><td>90.3</td><td>89.6</td></tr>
+<tr class="other-gfm-row"><th scope="row"><a class="method-link" href="https://yiren-lu.com/project_pages/geowam/" target="_blank" rel="noopener noreferrer">GeoWAM</a></th><td><span class="extra-data-mark" role="img" aria-label="Uses extra data">✓</span></td><td>—</td><td>90.7</td></tr>
+<tr><th scope="row">GFM + Planning Head</th><td><span class="extra-data-mark" role="img" aria-label="No extra data">✗</span></td><td>88.0</td><td>88.7</td></tr>
+<tr class="focus-row"><th scope="row">GeoPlan</th><td><span class="extra-data-mark" role="img" aria-label="No extra data">✗</span></td><td>88.9</td><td>89.1</td></tr>
+<tr><th scope="row">GeoPlan + SD (NAVSIM)</th><td><span class="extra-data-mark" role="img" aria-label="No extra data">✗</span></td><td>89.6</td><td>89.8</td></tr>
+<tr class="focus-row"><th scope="row">GeoPlan + SD (OpenDV)</th><td><span class="extra-data-mark" role="img" aria-label="Uses extra data">✓</span></td><td>91.0</td><td>91.1</td></tr>
+</tbody></table>
+<p class="source-note" id="unposed-comparison-note">Table 1 in the paper. GFM: geometric foundation model. SD: self-distillation. Extra data indicates training on data other than <code>navtrain</code>. GeoPlan is denoted as “Ours” in the paper. Higher PDMS and EPDMS are better; a dash indicates an unreported score.</p>
+</div>
+<!-- END GFM UNPOSED COMPARISON -->
+          </div>
+</section>
+</section>
+
+    <hr class="section-divider container">
+    <section id="results" class="section container" aria-labelledby="results-title">
+<div class="section-heading"><h2 id="results-title">Experiment results</h2></div>
+<section id="planning-performance" class="subsection subsection-first" aria-labelledby="planning-title">
+<div class="section-heading subsection-heading"><h3 id="planning-title">Planning performance</h3></div>
+      <!-- BEGIN BENCHMARK TABLES -->
+<div class="navsim-results">
+<h4 id="navsim-title">Open-loop planning on NAVSIM</h4>
+<div class="benchmark-tabs" role="tablist" aria-label="NAVSIM benchmark version">
+<button type="button" role="tab" id="nav1-tab" aria-controls="nav1-panel" aria-selected="true" data-benchmark-tab="nav1">NAVSIM v1</button>
+<button type="button" role="tab" id="nav2-tab" aria-controls="nav2-panel" aria-selected="false" tabindex="-1" data-benchmark-tab="nav2">NAVSIM v2</button>
+</div>
+<div class="navsim-benchmark" id="nav1-panel" role="tabpanel" aria-labelledby="nav1-tab" data-benchmark-panel="nav1">
+<div class="metric-table-scroll" role="region" aria-labelledby="navsim-title nav1-tab" tabindex="0">
+<table class="navsim-table" aria-describedby="nav1-metrics"><caption>NAVSIM v1: full planning metrics</caption>
+<colgroup><col class="method-column"><col class="geometry-column"><col class="supervision-column"><col class="metric-column"><col class="metric-column"><col class="metric-column"><col class="metric-column"><col class="metric-column"><col class="metric-column"></colgroup>
+<thead><tr><th scope="col">Method</th><th scope="col" class="method-flag">Geom. Based</th><th scope="col" class="method-flag">Score Sup.</th>
+<th scope="col">NC ↑</th>
+<th scope="col">DAC ↑</th>
+<th scope="col">TTC ↑</th>
+<th scope="col">Comf. ↑</th>
+<th scope="col">EP ↑</th>
+<th scope="col">PDMS ↑</th>
+</tr></thead><tbody>
+<tr><th scope="row"><a class="method-link" href="https://hgao-cv.github.io/VADv2/" target="_blank" rel="noopener noreferrer">VADv2</a></th><td class="method-flag"><span role="img" aria-label="No">–</span></td><td class="method-flag"><span role="img" aria-label="No">–</span></td><td>97.2</td><td>89.1</td><td>91.6</td><td><strong>100</strong></td><td>76.0</td><td>80.9</td></tr>
+<tr><th scope="row"><a class="method-link" href="https://github.com/OpenDriveLab/UniAD" target="_blank" rel="noopener noreferrer">UniAD</a></th><td class="method-flag"><span role="img" aria-label="No">–</span></td><td class="method-flag"><span role="img" aria-label="No">–</span></td><td>97.8</td><td>91.9</td><td>92.9</td><td><strong>100</strong></td><td>78.8</td><td>83.4</td></tr>
+<tr><th scope="row"><a class="method-link" href="https://xinshuoweng.github.io/paradrive/" target="_blank" rel="noopener noreferrer">PARA-Drive</a></th><td class="method-flag"><span role="img" aria-label="No">–</span></td><td class="method-flag"><span role="img" aria-label="No">–</span></td><td>97.9</td><td>92.4</td><td>93.0</td><td>99.8</td><td>79.3</td><td>84.0</td></tr>
+<tr><th scope="row"><a class="method-link" href="https://github.com/autonomousvision/transfuser" target="_blank" rel="noopener noreferrer">Transfuser</a></th><td class="method-flag"><span role="img" aria-label="No">–</span></td><td class="method-flag"><span role="img" aria-label="No">–</span></td><td>97.7</td><td>92.8</td><td>92.8</td><td><strong>100</strong></td><td>79.2</td><td>84.0</td></tr>
+<tr><th scope="row"><a class="method-link" href="https://github.com/hustvl/DiffusionDrive" target="_blank" rel="noopener noreferrer">DiffusionDrive</a></th><td class="method-flag"><span role="img" aria-label="No">–</span></td><td class="method-flag"><span role="img" aria-label="No">–</span></td><td>98.2</td><td>96.2</td><td>94.7</td><td><strong>100</strong></td><td>82.2</td><td>88.1</td></tr>
+<tr><th scope="row"><a class="method-link" href="https://kevin-thu.github.io/Epona/" target="_blank" rel="noopener noreferrer">Epona</a></th><td class="method-flag"><span role="img" aria-label="No">–</span></td><td class="method-flag"><span role="img" aria-label="No">–</span></td><td>97.9</td><td>95.1</td><td>93.8</td><td><span class="second-best">99.9</span></td><td>80.4</td><td>86.2</td></tr>
+<tr><th scope="row"><a class="method-link" href="https://github.com/linhanwang/Drive-JEPA" target="_blank" rel="noopener noreferrer">Drive-JEPA</a></th><td class="method-flag"><span role="img" aria-label="No">–</span></td><td class="method-flag"><span role="img" aria-label="No">–</span></td><td>98.7</td><td>96.2</td><td>95.5</td><td><strong>100</strong></td><td>82.9</td><td>89.0</td></tr>
+<tr><th scope="row"><a class="method-link" href="https://github.com/xiaomi-research/drivelaw" target="_blank" rel="noopener noreferrer">DriveLaW</a></th><td class="method-flag"><span role="img" aria-label="No">–</span></td><td class="method-flag"><span role="img" aria-label="No">–</span></td><td><span class="second-best">99.0</span></td><td><span class="second-best">97.1</span></td><td><span class="second-best">96.7</span></td><td><strong>100</strong></td><td>81.3</td><td>89.1</td></tr>
+<tr class="method-group-start geometry-group-start"><th scope="row"><a class="method-link" href="https://lfg-ai.github.io/" target="_blank" rel="noopener noreferrer">LFG</a></th><td class="method-flag"><span role="img" aria-label="Yes">✓</span></td><td class="method-flag"><span role="img" aria-label="No">–</span></td><td>98.2</td><td>93.7</td><td>94.4</td><td><strong>100</strong></td><td>79.1</td><td>85.2</td></tr>
+<tr><th scope="row"><a class="method-link" href="https://wzzheng.net/DVGT-2/" target="_blank" rel="noopener noreferrer">DVGT-2</a></th><td class="method-flag"><span role="img" aria-label="Yes">✓</span></td><td class="method-flag"><span role="img" aria-label="No">–</span></td><td>98.7</td><td><strong>97.9</strong></td><td>95.8</td><td><strong>100</strong></td><td><span class="second-best">84.3</span></td><td><span class="second-best">90.3</span></td></tr>
+<tr class="ours-row method-group-start"><th scope="row">GeoPlan (Ours)</th><td class="method-flag"><span role="img" aria-label="Yes">✓</span></td><td class="method-flag"><span role="img" aria-label="No">–</span></td><td><strong>99.2</strong></td><td><strong>97.9</strong></td><td><strong>96.9</strong></td><td><strong>100</strong></td><td><strong>84.6</strong></td><td><strong>91.0</strong></td></tr>
+<tr class="supervision-start"><th scope="row"><a class="method-link" href="https://github.com/liyingyanUCAS/WoTE" target="_blank" rel="noopener noreferrer">WoTE</a></th><td class="method-flag"><span role="img" aria-label="No">–</span></td><td class="method-flag"><span role="img" aria-label="Yes">✓</span></td><td>98.5</td><td>96.8</td><td>94.9</td><td><span class="second-best">99.9</span></td><td>81.9</td><td>88.3</td></tr>
+<tr><th scope="row"><a class="method-link" href="https://github.com/William-Yao-2000/DriveSuprim" target="_blank" rel="noopener noreferrer">DriveSuprim</a></th><td class="method-flag"><span role="img" aria-label="No">–</span></td><td class="method-flag"><span role="img" aria-label="Yes">✓</span></td><td>97.8</td><td>97.3</td><td>93.6</td><td><strong>100</strong></td><td>86.7</td><td>89.9</td></tr>
+<tr><th scope="row"><a class="method-link" href="https://github.com/hustvl/DiffusionDriveV2" target="_blank" rel="noopener noreferrer">DiffusionDriveV2</a></th><td class="method-flag"><span role="img" aria-label="No">–</span></td><td class="method-flag"><span role="img" aria-label="Yes">✓</span></td><td>98.3</td><td>97.9</td><td>94.8</td><td><span class="second-best">99.9</span></td><td>87.5</td><td>91.2</td></tr>
+<tr><th scope="row"><a class="method-link" href="https://github.com/swc-17/SparseDriveV2" target="_blank" rel="noopener noreferrer">SparseDriveV2</a></th><td class="method-flag"><span role="img" aria-label="No">–</span></td><td class="method-flag"><span role="img" aria-label="Yes">✓</span></td><td>98.5</td><td><span class="second-best">98.4</span></td><td>95.0</td><td><span class="second-best">99.9</span></td><td>88.6</td><td>92.0</td></tr>
+<tr><th scope="row"><a class="method-link" href="https://valeoai.github.io/driving-on-registers/" target="_blank" rel="noopener noreferrer">DrivoR</a></th><td class="method-flag"><span role="img" aria-label="No">–</span></td><td class="method-flag"><span role="img" aria-label="Yes">✓</span></td><td>98.9</td><td>98.3</td><td><strong>96.2</strong></td><td><strong>100</strong></td><td><span class="second-best">89.1</span></td><td>93.1</td></tr>
+<tr><th scope="row"><a class="method-link" href="https://github.com/linhanwang/Drive-JEPA" target="_blank" rel="noopener noreferrer">Drive-JEPA</a></th><td class="method-flag"><span role="img" aria-label="No">–</span></td><td class="method-flag"><span role="img" aria-label="Yes">✓</span></td><td><strong>99.1</strong></td><td>98.2</td><td><strong>96.2</strong></td><td><span class="second-best">99.9</span></td><td><strong>91.4</strong></td><td><strong>93.7</strong></td></tr>
+<tr class="method-group-start geometry-group-start"><th scope="row"><a class="method-link" href="https://github.com/wyddmw/GeoWorldAD" target="_blank" rel="noopener noreferrer">GeoWorldAD</a></th><td class="method-flag"><span role="img" aria-label="Yes">✓</span></td><td class="method-flag"><span role="img" aria-label="Yes">✓</span></td><td><span class="second-best">99.0</span></td><td>97.8</td><td>95.8</td><td><span class="second-best">99.9</span></td><td>85.9</td><td>91.0</td></tr>
+<tr class="ours-row method-group-start"><th scope="row">GeoPlan + Score (Ours)</th><td class="method-flag"><span role="img" aria-label="Yes">✓</span></td><td class="method-flag"><span role="img" aria-label="Yes">✓</span></td><td><span class="second-best">99.0</span></td><td><strong>99.1</strong></td><td><span class="second-best">96.1</span></td><td><strong>100</strong></td><td><span class="second-best">89.1</span></td><td><span class="second-best">93.2</span></td></tr>
+</tbody></table></div>
+<p class="source-note" id="nav1-metrics">Geom. Based: uses geometric priors from GFMs. Score Sup.: uses NAVSIM PDMS/EPDMS scores during training. NC: No at-fault collisions; DAC: Drivable-area compliance; TTC: Time to collision; Comf.: Comfort; EP: Ego progress; PDMS: Predictive Driver Model Score. Higher is better for all metrics. Methods are grouped by planning-score supervision; training data and other supervision can differ. Bold and underlined values indicate the best and second-best results within each score-supervision group.</p></div>
+<div class="navsim-benchmark" id="nav2-panel" role="tabpanel" aria-labelledby="nav2-tab" data-benchmark-panel="nav2" hidden>
+<div class="metric-table-scroll" role="region" aria-labelledby="navsim-title nav2-tab" tabindex="0">
+<table class="navsim-table" aria-describedby="nav2-metrics"><caption>NAVSIM v2: full planning metrics</caption>
+<colgroup><col class="method-column"><col class="geometry-column"><col class="supervision-column"><col class="metric-column"><col class="metric-column"><col class="metric-column"><col class="metric-column"><col class="metric-column"><col class="metric-column"><col class="metric-column"><col class="metric-column"><col class="metric-column"><col class="metric-column"></colgroup>
+<thead><tr><th scope="col">Method</th><th scope="col" class="method-flag">Geom. Based</th><th scope="col" class="method-flag">Score Sup.</th>
+<th scope="col">NC ↑</th>
+<th scope="col">DAC ↑</th>
+<th scope="col">DDC ↑</th>
+<th scope="col">TL ↑</th>
+<th scope="col">EP ↑</th>
+<th scope="col">TTC ↑</th>
+<th scope="col">LK ↑</th>
+<th scope="col">HC ↑</th>
+<th scope="col">EC ↑</th>
+<th scope="col">EPDMS ↑</th>
+</tr></thead><tbody>
+<tr><th scope="row"><a class="method-link" href="https://github.com/autonomousvision/transfuser" target="_blank" rel="noopener noreferrer">Transfuser</a></th><td class="method-flag"><span role="img" aria-label="No">–</span></td><td class="method-flag"><span role="img" aria-label="No">–</span></td><td>96.9</td><td>89.9</td><td>97.8</td><td>99.7</td><td>87.1</td><td>95.4</td><td>92.7</td><td><span class="second-best">98.3</span></td><td>87.2</td><td>83.9</td></tr>
+<tr><th scope="row"><a class="method-link" href="https://github.com/hustvl/DiffusionDrive" target="_blank" rel="noopener noreferrer">DiffusionDrive</a></th><td class="method-flag"><span role="img" aria-label="No">–</span></td><td class="method-flag"><span role="img" aria-label="No">–</span></td><td>98.2</td><td>96.3</td><td><span class="second-best">99.4</span></td><td><span class="second-best">99.8</span></td><td>87.4</td><td>97.4</td><td>97.0</td><td><span class="second-best">98.3</span></td><td>87.7</td><td>88.3</td></tr>
+<tr><th scope="row"><a class="method-link" href="https://github.com/linhanwang/Drive-JEPA" target="_blank" rel="noopener noreferrer">Drive-JEPA</a></th><td class="method-flag"><span role="img" aria-label="No">–</span></td><td class="method-flag"><span role="img" aria-label="No">–</span></td><td><span class="second-best">99.1</span></td><td><span class="second-best">96.6</span></td><td>98.8</td><td><strong>99.9</strong></td><td>83.2</td><td>98.3</td><td>97.4</td><td><strong>98.4</strong></td><td><strong>88.7</strong></td><td>88.9</td></tr>
+<tr class="method-group-start geometry-group-start"><th scope="row"><a class="method-link" href="https://wzzheng.net/DVGT-2/" target="_blank" rel="noopener noreferrer">DVGT-2</a></th><td class="method-flag"><span role="img" aria-label="Yes">✓</span></td><td class="method-flag"><span role="img" aria-label="No">–</span></td><td>98.7</td><td><strong>97.9</strong></td><td><strong>99.7</strong></td><td><strong>99.9</strong></td><td><strong>87.9</strong></td><td>98.0</td><td><strong>98.2</strong></td><td>98.2</td><td>77.0</td><td>89.6</td></tr>
+<tr><th scope="row"><a class="method-link" href="https://yiren-lu.com/project_pages/geowam/" target="_blank" rel="noopener noreferrer">GeoWAM</a></th><td class="method-flag"><span role="img" aria-label="Yes">✓</span></td><td class="method-flag"><span role="img" aria-label="No">–</span></td><td>99.0</td><td><strong>97.9</strong></td><td><strong>99.7</strong></td><td><strong>99.9</strong></td><td>86.7</td><td><span class="second-best">98.5</span></td><td><span class="second-best">97.9</span></td><td><span class="second-best">98.3</span></td><td><span class="second-best">87.8</span></td><td><span class="second-best">90.7</span></td></tr>
+<tr class="ours-row method-group-start"><th scope="row">GeoPlan (Ours)</th><td class="method-flag"><span role="img" aria-label="Yes">✓</span></td><td class="method-flag"><span role="img" aria-label="No">–</span></td><td><strong>99.2</strong></td><td><strong>97.9</strong></td><td><strong>99.7</strong></td><td><strong>99.9</strong></td><td><span class="second-best">87.5</span></td><td><strong>98.8</strong></td><td><strong>98.2</strong></td><td><span class="second-best">98.3</span></td><td>86.7</td><td><strong>91.1</strong></td></tr>
+<tr class="supervision-start"><th scope="row"><a class="method-link" href="https://github.com/hustvl/DiffusionDriveV2" target="_blank" rel="noopener noreferrer">DiffusionDriveV2</a></th><td class="method-flag"><span role="img" aria-label="No">–</span></td><td class="method-flag"><span role="img" aria-label="Yes">✓</span></td><td>97.7</td><td>96.6</td><td>99.2</td><td><strong>99.8</strong></td><td>88.9</td><td>97.2</td><td>96.0</td><td>97.8</td><td><strong>91.0</strong></td><td>87.5</td></tr>
+<tr><th scope="row"><a class="method-link" href="https://github.com/swc-17/SparseDriveV2" target="_blank" rel="noopener noreferrer">SparseDriveV2</a></th><td class="method-flag"><span role="img" aria-label="No">–</span></td><td class="method-flag"><span role="img" aria-label="Yes">✓</span></td><td>98.1</td><td>98.1</td><td><span class="second-best">99.6</span></td><td><strong>99.8</strong></td><td><span class="second-best">91.1</span></td><td>97.3</td><td>96.9</td><td><span class="second-best">98.2</span></td><td>78.4</td><td>90.1</td></tr>
+<tr><th scope="row"><a class="method-link" href="https://github.com/linhanwang/Drive-JEPA" target="_blank" rel="noopener noreferrer">Drive-JEPA</a></th><td class="method-flag"><span role="img" aria-label="No">–</span></td><td class="method-flag"><span role="img" aria-label="Yes">✓</span></td><td><span class="second-best">98.4</span></td><td><span class="second-best">98.6</span></td><td>99.1</td><td><strong>99.8</strong></td><td>88.5</td><td>97.8</td><td><strong>97.6</strong></td><td>97.9</td><td><span class="second-best">84.8</span></td><td><span class="second-best">91.2</span></td></tr>
+<tr class="method-group-start geometry-group-start"><th scope="row"><a class="method-link" href="https://github.com/wyddmw/GeoWorldAD" target="_blank" rel="noopener noreferrer">GeoWorldAD</a></th><td class="method-flag"><span role="img" aria-label="Yes">✓</span></td><td class="method-flag"><span role="img" aria-label="Yes">✓</span></td><td><strong>99.0</strong></td><td>97.8</td><td><span class="second-best">99.6</span></td><td><span class="second-best">99.7</span></td><td>90.9</td><td><strong>99.0</strong></td><td>96.3</td><td><strong>98.3</strong></td><td>74.5</td><td>90.4</td></tr>
+<tr class="ours-row method-group-start"><th scope="row">GeoPlan + Score (Ours)</th><td class="method-flag"><span role="img" aria-label="Yes">✓</span></td><td class="method-flag"><span role="img" aria-label="Yes">✓</span></td><td><strong>99.0</strong></td><td><strong>99.1</strong></td><td><strong>99.7</strong></td><td>99.6</td><td><strong>99.1</strong></td><td><span class="second-best">98.7</span></td><td><span class="second-best">97.3</span></td><td>98.1</td><td>80.2</td><td><strong>92.0</strong></td></tr>
+</tbody></table></div>
+<p class="source-note" id="nav2-metrics">Geom. Based: uses geometric priors from GFMs. Score Sup.: uses NAVSIM PDMS/EPDMS scores during training. NC: No at-fault collisions; DAC: Drivable-area compliance; DDC: Driving-direction compliance; TL: Traffic-light compliance; EP: Ego progress; TTC: Time to collision; LK: Lane keeping; HC: History comfort; EC: Extended comfort; EPDMS: Extended Predictive Driver Model Score. Higher is better for all metrics. Methods are grouped by planning-score supervision; training data and other supervision can differ. Bold and underlined values indicate the best and second-best results within each score-supervision group.</p></div>
+</div>
+<div class="hugsim-results"><div class="benchmark-intro"><h4 id="hugsim-title">Closed-loop driving on HUGSIM</h4><p>Zero-shot evaluation on 345 pre-challenge test scenarios, with results by difficulty level and overall averages.</p></div><div class="hugsim-table-block"><div class="metric-table-scroll" role="region" aria-labelledby="hugsim-title" tabindex="0"><table aria-describedby="hugsim-note"><caption>HUGSIM results by difficulty level</caption><colgroup><col class="method-column"></colgroup><colgroup span="5"></colgroup><colgroup span="5"></colgroup><thead><tr><th scope="col" rowspan="2">Method</th><th scope="colgroup" colspan="5">Route completion (RC) ↑</th><th scope="colgroup" colspan="5" class="metric-group-start">HD-score ↑</th></tr><tr>
+<th scope="col">Easy</th>
+<th scope="col">Medium</th>
+<th scope="col">Hard</th>
+<th scope="col">Extreme</th>
+<th scope="col">Avg.</th>
+<th scope="col" class="metric-group-start">Easy</th>
+<th scope="col">Medium</th>
+<th scope="col">Hard</th>
+<th scope="col">Extreme</th>
+<th scope="col">Avg.</th>
+</tr></thead><tbody>
+<tr><th scope="row"><a class="method-link" href="https://github.com/hustvl/VAD" target="_blank" rel="noopener noreferrer">VAD</a></th><td>51.3</td><td>31.1</td><td>25.3</td><td>26.5</td><td>31.4</td><td class="metric-group-start">36.3</td><td>9.5</td><td>8.0</td><td>11.5</td><td>13.4</td></tr>
+<tr><th scope="row"><a class="method-link" href="https://github.com/autonomousvision/navsim/blob/main/docs/agents.md#latenttransfuseragent" target="_blank" rel="noopener noreferrer">LTF</a></th><td>67.8</td><td>35.1</td><td>26.2</td><td>40.5</td><td>38.9</td><td class="metric-group-start">58.9</td><td>18.0</td><td>9.8</td><td>25.9</td><td>23.7</td></tr>
+<tr><th scope="row"><a class="method-link" href="https://github.com/OpenDriveLab/UniAD" target="_blank" rel="noopener noreferrer">UniAD</a></th><td>78.4</td><td>60.5</td><td>33.6</td><td>17.8</td><td>45.9</td><td class="metric-group-start">64.9</td><td>45.8</td><td>20.6</td><td>6.6</td><td>32.7</td></tr>
+<tr><th scope="row"><a class="method-link" href="https://valeoai.github.io/driving-on-registers/" target="_blank" rel="noopener noreferrer">DrivoR</a></th><td>80.9</td><td>50.5</td><td>33.8</td><td><strong>47.1</strong></td><td>49.8</td><td class="metric-group-start">73.3</td><td>34.6</td><td>18.8</td><td><strong>32.5</strong></td><td>35.7</td></tr>
+<tr class="ours-row hugsim-ours-start"><th scope="row">GeoPlan (Ours)</th><td><span class="second-best">88.3</span></td><td><span class="second-best">65.8</span></td><td><strong>40.0</strong></td><td>39.1</td><td><span class="second-best">56.1</span></td><td class="metric-group-start"><span class="second-best">77.9</span></td><td><span class="second-best">51.2</span></td><td><strong>25.9</strong></td><td>24.5</td><td><span class="second-best">42.4</span></td></tr>
+<tr class="ours-row"><th scope="row">GeoPlan + Score (Ours)</th><td><strong>90.1</strong></td><td><strong>70.9</strong></td><td><span class="second-best">39.7</span></td><td><span class="second-best">45.3</span></td><td><strong>59.6</strong></td><td class="metric-group-start"><strong>78.6</strong></td><td><strong>56.1</strong></td><td><span class="second-best">25.7</span></td><td><span class="second-best">29.0</span></td><td><strong>45.1</strong></td></tr>
+</tbody></table></div><p class="source-note" id="hugsim-note">RC: route completion; HD-score: HUGSIM Driving Score. Avg. reports the overall average from the paper. Higher is better for all metrics; bold and underlined values indicate the best and second-best results, respectively.</p></div></div>
+<!-- END BENCHMARK TABLES -->
+      
+<p class="example-link"><a href="#hugsim">View HUGSIM rollouts</a></p>
+</section>
+<section id="label-efficiency" class="subsection" aria-labelledby="efficiency-title">
+<div class="label-efficiency-layout">
+        <div class="label-efficiency-copy">
+      <div class="section-heading"><h3 id="efficiency-title">Label efficiency</h3><p>Comparison with PWM and Drive-JEPA across labeled training-log budgets.</p></div>
+      <div class="research-finding"><p>At 10% of labeled training logs, GeoPlan obtains 89.4 PDMS, compared with 89.3 for Drive-JEPA at 100% in the controlled label-budget experiment.</p></div>
+      <p class="source-note">Controlled label-budget experiments from the paper. All methods use the same log-level subsets. Higher is better; the horizontal axis is logarithmic. Lines connect the five evaluated budgets.</p>
+<p class="example-link"><a href="#baseline-examples">View qualitative examples</a></p>
+        </div>
+      <figure class="label-efficiency-figure"><picture><source media="(max-width: 600px)" srcset="assets/label-efficiency/label-efficiency-mobile.svg"><img src="assets/label-efficiency/label-efficiency.svg" width="500" height="380" loading="lazy" alt="PDMS and EPDMS across 1%, 5%, 10%, 50%, and 100% labeled training logs. GeoPlan scores above Drive-JEPA and PWM at every evaluated budget."></picture></figure>
+      </div>
+      
+</section>
+<section id="scaling" class="subsection" aria-labelledby="scaling-title">
+<div class="theme-layout">
+        <div class="theme-copy">
+          <div class="section-heading"><h3 id="scaling-title">Pretraining scale</h3><p>OpenDV pretraining budgets of 0, 24, 120, and 600 hours, followed by fine-tuning at five labeled training-log budgets.</p></div>
+          <p class="source-note">Zero hours denotes the baseline without self-distillation; the other curves use OpenDV self-distillation. The horizontal axis is logarithmic. Lines connect the five evaluated budgets.</p>
+<p class="example-link"><a href="#examples">View qualitative examples</a></p>
+        </div>
+      <figure class="scaling-figure">
+        <a href="assets/scaling-behavior/unposed-data-scaling.svg" target="_blank" rel="noopener" aria-label="Open the scaling plot at full resolution"><picture><source media="(max-width: 600px)" srcset="assets/scaling-behavior/unposed-data-scaling-mobile.svg"><img src="assets/scaling-behavior/unposed-data-scaling.svg" width="500" height="380" loading="lazy" alt="PDMS and EPDMS across 1%, 5%, 10%, 50%, and 100% labeled training logs, for 0, 24, 120, and 600 hours of OpenDV pretraining. Larger video budgets improve both scores, with the largest gains at low label budgets."></picture></a>
+      </figure>
+      </div>
+      
+</section>
+</section>
+
+    <hr class="section-divider container">
+    <section id="qualitative-results" class="section container" aria-labelledby="qualitative-title">
+<div class="section-heading"><h2 id="qualitative-title">Qualitative examples</h2></div>
+<section id="examples" class="subsection qualitative-examples subsection-first" aria-labelledby="examples-title">
+<h3 id="examples-title">Effect of self-distillation</h3><p>GeoPlan with and without 600 hours of OpenDV self-distillation, both fine-tuned using 100% labeled training data.</p>
+      <div class="bev-player" id="bev-player" data-comparison="pretraining" hidden>
+        <div class="bev-header">
+        <!-- BEGIN SD SCENE PICKER -->
+        <div class="scene-picker">
+          <figure class="scene-camera">
+            <img id="bev-camera" src="assets/qualitative-sd-vs-no-sd/8aa8e3e16c035d5e-camera.webp" width="640" height="360" loading="lazy" alt="Front-camera input: NAVSIM test sample 8aa8e3e16c035d5e.">
+            <figcaption>Front camera · start of plan</figcaption>
+          </figure>
+          <div class="scene-details">
+            <label for="bev-scene">Driving scene</label>
+            <select id="bev-scene" class="scene-select">
+              <option value="0">Scene 1</option>
+              <option value="1">Scene 2</option>
+              <option value="2">Scene 3</option>
+              <option value="3">Scene 4</option>
+            </select>
+          </div>
+        </div>
+        <!-- END SD SCENE PICKER -->
+          <div class="bev-notes">
+            <p class="source-note">Four-second open-loop plans with interpolated poses. Surrounding traffic follows the recorded drive and does not react to the predicted ego.</p>
+            <div class="bev-legend" aria-label="BEV legend">
+              <span><span class="bev-key ego-key" aria-hidden="true"></span>Ego vehicle</span>
+              <span><span class="bev-key traffic-key" aria-hidden="true"></span>Other vehicles</span>
+            </div>
+          </div>
+        </div>
+        <div class="bev-views" id="bev-views"></div>
+        <div class="bev-controls">
+          <div class="bev-transport"><button class="button secondary" type="button" id="bev-play" aria-label="Play BEV animation">Play</button><button class="button secondary" type="button" id="bev-restart">Replay</button></div>
+          <div class="bev-timeline"><div class="bev-time-label"><label for="bev-time">Time ahead</label><output id="bev-time-value" for="bev-time">0.00 / 4.00 s</output></div><input id="bev-time" type="range" min="0" max="4" step="0.01" value="0" aria-valuetext="0.00 seconds into a 4-second plan"><div class="bev-ticks" aria-hidden="true"><span>0 s</span><span>1 s</span><span>2 s</span><span>3 s</span><span>4 s</span></div></div>
+        </div>
+        <p class="bev-status" id="bev-status" role="status" aria-live="polite">Loading scenes…</p>
+      </div>
+      <noscript><p class="source-note">Enable JavaScript to play the selected driving scenes.</p></noscript>
+</section>
+<section id="baseline-examples" class="subsection qualitative-examples" aria-labelledby="baseline-examples-title">
+<h3 id="baseline-examples-title">Label efficiency</h3><p>Visualizations of GeoPlan, PWM, and Drive-JEPA using 1% labeled training data.</p>
+      <div class="bev-player" id="baseline-player" data-control-prefix="baseline" data-comparison="labels" hidden>
+        <div class="bev-header">
+        <!-- BEGIN BASELINE SCENE PICKER -->
+        <div class="scene-picker">
+          <figure class="scene-camera">
+            <img id="baseline-camera" src="assets/qualitative-baselines/3f265d778b65596b-camera.webp" width="640" height="360" loading="lazy" alt="Front-camera input: NAVSIM test sample 3f265d778b65596b.">
+            <figcaption>Front camera · start of plan</figcaption>
+          </figure>
+          <div class="scene-details">
+            <label for="baseline-scene">Driving scene</label>
+            <select id="baseline-scene" class="scene-select">
+              <option value="0">Scene 1</option>
+              <option value="1">Scene 2</option>
+              <option value="2">Scene 3</option>
+              <option value="3">Scene 4</option>
+              <option value="4">Scene 5</option>
+              <option value="5">Scene 6</option>
+              <option value="6">Scene 7</option>
+              <option value="7">Scene 8</option>
+            </select>
+          </div>
+        </div>
+        <!-- END BASELINE SCENE PICKER -->
+          <div class="bev-notes">
+            <p class="source-note">Four-second open-loop plans with interpolated poses. Surrounding traffic follows the recorded drive and does not react to the predicted ego.</p>
+            <div class="bev-legend" aria-label="BEV legend">
+              <span><span class="bev-key ego-key" aria-hidden="true"></span>Ego vehicle</span>
+              <span><span class="bev-key traffic-key" aria-hidden="true"></span>Other vehicles</span>
+            </div>
+          </div>
+        </div>
+        <div class="bev-views" id="baseline-views"></div>
+        <div class="bev-controls">
+          <div class="bev-transport"><button class="button secondary" type="button" id="baseline-play" aria-label="Play BEV animation">Play</button><button class="button secondary" type="button" id="baseline-restart">Replay</button></div>
+          <div class="bev-timeline"><div class="bev-time-label"><label for="baseline-time">Time ahead</label><output id="baseline-time-value" for="baseline-time">0.00 / 4.00 s</output></div><input id="baseline-time" type="range" min="0" max="4" step="0.01" value="0" aria-valuetext="0.00 seconds into a 4-second plan"><div class="bev-ticks" aria-hidden="true"><span>0 s</span><span>1 s</span><span>2 s</span><span>3 s</span><span>4 s</span></div></div>
+        </div>
+        <p class="bev-status" id="baseline-status" role="status" aria-live="polite">Loading scenes…</p>
+      </div>
+      <noscript><p class="source-note">Enable JavaScript to play the selected driving scenes.</p></noscript>
+</section>
+<section id="hugsim" class="subsection qualitative-examples" aria-labelledby="hugsim-rollouts-title">
+<h3 id="hugsim-rollouts-title">Closed-loop driving on HUGSIM</h3><p>Front-camera rollouts of GeoPlan without score supervision on Waymo, KITTI-360, nuScenes, and PandaSet.</p>
+      <div class="hugsim-rollout" id="hugsim-player">
+        <div class="rollout-scene-picker">
+          <label for="hugsim-scene">Dataset</label>
+          <select id="hugsim-scene" class="scene-select" disabled>
+            <option value="waymo-398895700423_0_200_medium_02">Waymo</option>
+            <option value="kitti360-0000_1560_1760_medium_00">KITTI-360</option>
+            <option value="nuscenes-scene-0167_medium_00">nuScenes</option>
+            <option value="pandaset-053_medium_02">PandaSet</option>
+          </select>
+        </div>
+        <video id="hugsim-video" controls playsinline muted preload="metadata" width="800" height="450"
+          src="assets/hugsim/waymo-398895700423_0_200_medium_02-front.mp4"
+          poster="assets/hugsim/waymo-398895700423_0_200_medium_02-front.webp"
+          aria-label="GeoPlan closed-loop front-camera rollout on Waymo">
+          Your browser does not support video playback.
+        </video>
+        <div class="bev-controls" id="hugsim-controls" hidden>
+          <div class="bev-transport"><button class="button secondary" id="hugsim-play" type="button" disabled>Play</button><button class="button secondary" id="hugsim-restart" type="button" disabled>Replay</button></div>
+          <div class="bev-timeline">
+            <div class="bev-time-label"><label for="hugsim-time">Time</label><output id="hugsim-time-value" for="hugsim-time">0.00 / 40.75 s</output></div>
+            <input id="hugsim-time" type="range" min="0" max="40.75" step="0.25" value="0" aria-valuetext="0.00 seconds into a 40.75-second rollout" disabled>
+          </div>
+        </div>
+        <p class="source-note" id="hugsim-status" role="status" hidden></p>
+        <noscript><p class="source-note">Enable JavaScript to select the other datasets.</p></noscript>
+      </div>
+</section>
+</section>
+
+    <hr class="section-divider container">
+    <section id="citation" class="citation-section container" aria-labelledby="citation-title">
+      <h2 id="citation-title">BibTeX</h2>
+      <p>Citation details will be updated when the paper is available.</p>
+      <pre aria-label="BibTeX citation placeholder"><code>@misc{geoplan,
+  title = {{GeoPlan}: Geometric Foundation Model as a Planner},
+  note = {Publication details forthcoming}
+}</code></pre>
+    </section>
+  </main>
+  <footer class="footer"><div class="container footer-content"><a class="wordmark" href="#">Geo<span>Plan</span></a><a class="button secondary" href="#">Back to top</a></div></footer>
+  <!-- BEGIN BEV SAMPLES -->
+  <script src="assets/qualitative-sd-vs-no-sd/8aa8e3e16c035d5e-bev.js" defer></script>
+  <script src="assets/qualitative-sd-vs-no-sd/d9422fc7065e5b62-bev.js" defer></script>
+  <script src="assets/qualitative-sd-vs-no-sd/f6b2a416f38d5609-bev.js" defer></script>
+  <script src="assets/qualitative-sd-vs-no-sd/3379515437535154-bev.js" defer></script>
+  <script src="assets/qualitative-baselines/3f265d778b65596b-bev.js" defer></script>
+  <script src="assets/qualitative-baselines/6f1be4d182475bc8-bev.js" defer></script>
+  <script src="assets/qualitative-baselines/33ee6f1f594d50ca-bev.js" defer></script>
+  <script src="assets/qualitative-baselines/61d7fbf592275c75-bev.js" defer></script>
+  <script src="assets/qualitative-baselines/697c73f258ef5745-bev.js" defer></script>
+  <script src="assets/qualitative-baselines/11482e143a4e5dec-bev.js" defer></script>
+  <script src="assets/qualitative-baselines/81917c1e1a9b5cdc-bev.js" defer></script>
+  <script src="assets/qualitative-baselines/e0b92501aa5051b1-bev.js" defer></script>
+  <!-- END BEV SAMPLES -->
+  <script src="bev-player.js" defer></script>
+  <script src="navigation.js" defer></script>
+  <script src="hugsim-player.js" defer></script>
+</body>
+</html>

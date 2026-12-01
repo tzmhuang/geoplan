@@ -1,0 +1,1427 @@
+/*
+ * GeoPlan project website
+ *
+ * Editing guide
+ * - Change the color tokens in section 01 for site-wide palette updates.
+ * - Sections 02–10 style the main page; section 11 contains their breakpoints.
+ * - Section 12 styles scene selectors and HUGSIM video playback.
+ * - Section 13 styles the interactive players in index.html.
+ * - Player breakpoints stay with their respective sections.
+ * - Keep rule order when editing: later responsive/component rules override
+ *   earlier base styles. NAVSIM animation colors come from the sample data.
+ */
+
+/* ==========================================================================
+   01. Theme tokens and base elements
+   ========================================================================== */
+
+/* Text colors:
+ * --ink: headings, body text, table headers/cells, captions, and control labels.
+ * --muted: source notes, footnotes, and disabled controls.
+ * --accent / --accent-dark: links, selected states, and deliberate emphasis.
+ * NAVSIM actor colors are defined by the exported sample palette.
+ * Plot text follows --ink in scripts/render_results.py.
+ */
+:root {
+  --ink: #1e2d35;
+  --muted: #5e6b73;
+  --accent: #318fc0;
+  --accent-dark: #246b90;
+  --accent-soft: #edf6fa;
+  --line: #dfe5e7;
+  --tint: #f6f8f9;
+  --section-title-size: 2.25rem;
+  --subsection-title-size: 1.75rem;
+  --panel-title-size: 1.125rem;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 16px;
+  color: var(--ink);
+  background: #fff;
+  scroll-behavior: smooth;
+  scroll-padding-top: 90px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  line-height: 1.65;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+a:focus-visible {
+  outline: 3px solid #376ed1;
+  outline-offset: 4px;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+figure,
+p,
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  line-height: 1.2;
+}
+
+h2 {
+  font-size: var(--section-title-size);
+  letter-spacing: -.04em;
+  font-weight: 600;
+}
+
+h3,
+h4 {
+  font-size: var(--panel-title-size);
+  font-weight: 600;
+  letter-spacing: -.02em;
+}
+
+/* ==========================================================================
+   02. Page container and skip link
+   ========================================================================== */
+
+.container {
+  width: min(1100px, calc(100% - 64px));
+  margin-inline: auto;
+}
+
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 20px;
+  background: white;
+  padding: 10px;
+  z-index: 30;
+}
+
+.skip-link:focus {
+  top: 10px;
+}
+
+/* ==========================================================================
+   03. Header and navigation
+   ========================================================================== */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  border-bottom: 1px solid #e9edef;
+  background: rgba(255,255,255,.96);
+  backdrop-filter: blur(12px);
+}
+
+.nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  height: 72px;
+}
+
+.wordmark {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -.05em;
+  white-space: nowrap;
+}
+
+.wordmark span {
+  color: var(--accent);
+}
+
+/* Native disclosure keeps section links accessible at every width. */
+.section-menu {
+  flex-shrink: 0;
+  font-size: .875rem;
+}
+
+.section-menu summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.section-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.menu-icon {
+  display: grid;
+  gap: 4px;
+  width: 20px;
+}
+
+.menu-icon span {
+  height: 2px;
+  background: currentColor;
+}
+
+.section-menu nav {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 260px;
+  max-width: 100%;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 8px 24px #172f3c14;
+  max-height: calc(100dvh - 100px);
+  overflow-y: auto;
+}
+
+.section-menu-list,
+.section-menu-list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.section-menu-list > li > a {
+  font-weight: 600;
+}
+
+.section-menu-list ul {
+  padding-left: 12px;
+}
+
+.section-menu-list ul a {
+  padding-block: 8px;
+  font-size: .8125rem;
+  color: var(--ink);
+}
+
+.section-menu a {
+  display: block;
+  padding: 12px;
+}
+
+.section-menu a:hover {
+  background: var(--tint);
+}
+
+.nav-publication-links {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+  gap: 20px;
+  color: var(--ink);
+  font-size: .875rem;
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   04. Hero and publication buttons
+   ========================================================================== */
+
+.hero-body {
+  text-align: center;
+  padding: 52px 0 44px;
+}
+
+.project-name {
+  display: block;
+  font-size: 4.75rem;
+  font-weight: 650;
+  letter-spacing: -.075em;
+  line-height: 1.08;
+  margin-bottom: 16px;
+}
+
+.project-name > span {
+  color: var(--accent);
+}
+
+.paper-title {
+  display: block;
+  font-size: 2.65rem;
+  font-weight: 500;
+  letter-spacing: -.04em;
+  line-height: 1.18;
+}
+
+.hero .publication-links {
+  margin-top: 24px;
+}
+
+.publication-links {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.publication-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border-radius: 8px;
+  padding: 10px 22px;
+  font-size: .9375rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+  min-height: 46px;
+  white-space: nowrap;
+}
+
+.button:hover {
+  text-decoration: none;
+}
+
+.secondary {
+  background: white;
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.secondary:hover {
+  background: var(--tint);
+}
+
+/* ==========================================================================
+   05. Captions and source notes
+   ========================================================================== */
+
+.figure-caption {
+  margin: 18px 0 6px;
+  text-align: center;
+  font-size: 1rem;
+}
+
+.source-note {
+  font-size: .8125rem;
+  color: var(--muted);
+  line-height: 1.65;
+  margin-top: 14px;
+}
+
+/* ==========================================================================
+   06. Abstract
+   ========================================================================== */
+
+.summary-section {
+  padding: 55px 0 62px;
+}
+
+.abstract {
+  max-width: 850px;
+  margin: 0 auto;
+}
+
+.abstract h2 {
+  font-size: 1.125rem;
+  margin-bottom: 18px;
+}
+
+.abstract p {
+  font-size: 1rem;
+  line-height: 1.9;
+  color: var(--ink);
+  text-align: justify;
+}
+
+/* ==========================================================================
+   07. Section layout and method illustration
+   ========================================================================== */
+
+.section {
+  padding: 62px 0;
+}
+
+.section-divider {
+  height: 0;
+  margin-block: 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.subsection {
+  margin-top: 72px;
+}
+
+.subsection-first {
+  margin-top: 0;
+}
+
+.subsection > h3,
+.subsection .section-heading > h3,
+.method-overview > .section-heading > h3 {
+  font-size: var(--subsection-title-size);
+  font-weight: 600;
+}
+
+.example-link {
+  margin-top: 18px;
+  font-size: .9375rem;
+}
+
+#planning-performance > .example-link {
+  text-align: center;
+}
+
+.section-heading {
+  text-align: left;
+  max-width: 760px;
+  margin: 0 0 35px;
+}
+
+/* Center main section titles across the page; subsections stay left-aligned. */
+main > section > .section-heading {
+  max-width: none;
+}
+
+main > section > .section-heading > h2,
+.abstract h2,
+.citation-section > h2 {
+  text-align: center;
+}
+
+.section-heading > p:last-child {
+  margin-top: 16px;
+  font-size: 1.0625rem;
+  color: var(--ink);
+}
+
+/* Quantitative subsection headings share the page's left edge. */
+#planning-performance > .section-heading,
+.navsim-results > h3,
+.navsim-results > h4 {
+  max-width: none;
+  margin-inline: 0;
+}
+
+.overview-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+}
+
+.overview-panel {
+  min-width: 0;
+  margin: 0;
+  padding: 24px 16px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  text-align: center;
+}
+
+.overview-panel h3,
+.overview-panel h4 {
+  margin-bottom: 20px;
+  text-align: left;
+}
+
+.overview-panel img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 360px;
+  margin: 0 auto;
+}
+
+.overview-panel figcaption {
+  margin-top: 20px;
+  font-size: .9375rem;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+@media (max-width: 850px) {
+  .overview-grid {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .overview-panel {
+    width: 100%;
+    max-width: 420px;
+    margin-inline: auto;
+  }
+}
+
+/* ==========================================================================
+   08. Label-efficiency plots
+   ========================================================================== */
+
+.label-efficiency-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 480px);
+  gap: 48px;
+  align-items: start;
+}
+
+.label-efficiency-copy .section-heading {
+  text-align: left;
+  margin-bottom: 24px;
+}
+
+.label-efficiency-copy .research-finding {
+  border: 0;
+  padding: 0;
+  margin-top: 0;
+}
+
+.label-efficiency-figure {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.label-efficiency-figure picture,
+.scaling-figure picture {
+  display: block;
+}
+
+.label-efficiency-figure img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 5 / 3.8;
+}
+
+@media (max-width: 850px) {
+  .label-efficiency-layout {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+}
+
+.research-finding {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 22px 0;
+  margin-top: 25px;
+}
+
+.research-finding p {
+  color: var(--ink);
+  font-size: .9375rem;
+}
+
+.research-finding strong {
+  color: var(--ink);
+  font-size: 1rem;
+}
+
+/* ==========================================================================
+   09. Benchmark tables and HUGSIM results
+   ========================================================================== */
+
+/* Full NAVSIM tables retain the paper’s method and supervision groups. */
+.navsim-results {
+  width: 100%;
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+.benchmark-tabs {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.benchmark-tabs button {
+  padding: 10px 12px;
+  min-height: 44px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.benchmark-tabs button[aria-selected="true"] {
+  border-bottom-color: var(--accent-dark);
+  color: var(--accent-dark);
+  font-weight: 600;
+}
+
+.benchmark-tabs button:focus-visible {
+  outline: 2px solid var(--accent-dark);
+  outline-offset: 3px;
+}
+
+.navsim-benchmark {
+  max-width: 1040px;
+  margin-inline: auto;
+}
+
+.navsim-benchmark[data-benchmark-panel="nav1"] {
+  max-width: 780px;
+}
+
+.navsim-results > h3,
+.navsim-results > h4 {
+  margin-bottom: 14px;
+  text-align: left;
+}
+
+.metric-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.metric-table-scroll th,
+.metric-table-scroll td {
+  white-space: nowrap;
+  padding: 8px;
+}
+
+.metric-table-scroll:focus-visible {
+  outline: 2px solid var(--accent-dark);
+  outline-offset: 3px;
+}
+
+.navsim-table {
+  width: auto;
+  margin-inline: auto;
+}
+
+.navsim-table .method-column {
+  width: 200px;
+}
+
+.navsim-table .geometry-column {
+  width: 100px;
+}
+
+.navsim-table .supervision-column {
+  width: 88px;
+}
+
+.navsim-table .metric-column {
+  width: 64px;
+}
+
+.navsim-table th:not(:first-child),
+.navsim-table td {
+  text-align: center;
+}
+
+.navsim-table .method-flag {
+  border-inline: 1px solid var(--line);
+}
+
+.navsim-table .method-group-start > * {
+  border-top: 1px solid #bac8ce;
+}
+
+.navsim-table .geometry-group-start > * {
+  border-top: 3px double #bac8ce;
+}
+
+.navsim-table .supervision-start > * {
+  border-top: 2px solid #9aaab2;
+}
+
+.navsim-table .ours-row td {
+  font-weight: 400;
+}
+
+.navsim-table .second-best,
+.hugsim-table-block .second-best {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.method-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 3px;
+}
+
+.method-link:hover,
+.method-link:focus-visible {
+  color: var(--accent-dark);
+  text-decoration-color: currentColor;
+}
+
+/* Table 1: geometric foundation model comparisons and self-distillation. */
+.gfm-comparison {
+  max-width: 480px;
+  margin: 0 auto 44px;
+}
+
+.gfm-comparison h3,
+.gfm-comparison h4 {
+  margin-bottom: 18px;
+  font-size: 1rem;
+}
+
+.gfm-comparison .other-gfm-row {
+  background: #f3f4f5;
+  color: var(--ink);
+}
+
+.extra-data-mark {
+  line-height: 1;
+}
+
+.gfm-comparison th:not(:first-child),
+.gfm-comparison td {
+  text-align: center;
+}
+
+.theme-description {
+  margin: 0 0 24px;
+  color: var(--ink);
+}
+
+.theme-section .gfm-comparison {
+  width: 100%;
+  max-width: 480px;
+  min-width: 0;
+  margin: 0;
+  justify-self: end;
+}
+
+.theme-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 480px);
+  align-items: start;
+  gap: 48px;
+}
+
+.theme-copy {
+  min-width: 0;
+}
+
+.theme-copy .section-heading {
+  text-align: left;
+  margin: 0 0 24px;
+}
+
+.theme-copy .section-heading > p:last-child {
+  font-size: 1rem;
+}
+
+.theme-section .gfm-comparison th,
+.theme-section .gfm-comparison td {
+  padding: 6px 8px;
+}
+
+.theme-section .gfm-comparison h3,
+.theme-section .gfm-comparison h4 {
+  font-size: .9375rem;
+  margin-bottom: 14px;
+}
+
+.gfm-comparison .focus-row {
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+}
+
+.gfm-comparison .focus-row th,
+.gfm-comparison .focus-row td {
+  font-weight: 600;
+}
+
+.comparison-result {
+  margin-top: 18px;
+  font-size: .9375rem;
+}
+
+@media (max-width: 850px) {
+  .theme-layout {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .theme-section .gfm-comparison {
+    justify-self: start;
+  }
+}
+
+.qualitative-examples > h3 {
+  margin-bottom: 8px;
+}
+
+.qualitative-examples > p {
+  margin-bottom: 24px;
+  color: var(--ink);
+}
+
+.scaling-figure {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.scaling-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 5 / 3.8;
+}
+
+@media (max-width: 500px) {
+  .gfm-comparison th,
+.gfm-comparison td,
+.theme-section .gfm-comparison th,
+.theme-section .gfm-comparison td {
+    padding: 6px;
+  }
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .8125rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  background: white;
+}
+
+caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+th,
+td {
+  padding: 10px 14px;
+  border-bottom: 1px solid #e5eaec;
+}
+
+thead th {
+  color: var(--ink);
+  font-weight: 600;
+  border-top: 1px solid #bac8ce;
+  border-bottom: 1px solid #bac8ce;
+  line-height: 1.5;
+}
+
+thead th span {
+  font-weight: 400;
+}
+
+th:first-child,
+td:first-child {
+  text-align: left;
+}
+
+tbody th {
+  font-weight: 400;
+}
+
+.ours-row {
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+}
+
+.ours-row th,
+.ours-row td {
+  font-weight: 600;
+}
+
+.hugsim-results {
+  margin-top: 48px;
+}
+
+.hugsim-table-block {
+  width: 100%;
+  max-width: 900px;
+  min-width: 0;
+  margin: 24px auto 0;
+}
+
+.hugsim-table-block table {
+  min-width: 800px;
+}
+
+.hugsim-table-block .method-column {
+  width: 200px;
+}
+
+.hugsim-table-block .metric-group-start {
+  border-left: 1px solid #bac8ce;
+}
+
+.hugsim-table-block .hugsim-ours-start > * {
+  border-top: 1px solid #bac8ce;
+}
+
+.hugsim-table-block .ours-row td {
+  font-weight: 400;
+}
+
+.hugsim-table-block th,
+.hugsim-table-block td {
+  padding: 7px 8px;
+}
+
+.hugsim-table-block th:not(:first-child),
+.hugsim-table-block thead tr:nth-child(2) th,
+.hugsim-table-block td {
+  text-align: center;
+}
+
+.hugsim-results .benchmark-intro {
+  text-align: left;
+}
+
+.benchmark-intro p {
+  font-size: .9375rem;
+  color: var(--ink);
+  margin-top: 14px;
+}
+
+/* ==========================================================================
+   10. Citation and footer
+   ========================================================================== */
+
+.citation-section {
+  padding-block: 55px;
+}
+
+.citation-section p {
+  font-size: .9375rem;
+  color: var(--ink);
+  margin-top: 14px;
+}
+
+.citation-section pre {
+  margin: 24px 0 0;
+  padding: 24px;
+  background: var(--tint);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: .875rem;
+  line-height: 1.7;
+}
+
+.citation-section code {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+.footer {
+  border-top: 1px solid var(--line);
+  padding-block: 30px;
+}
+
+.footer-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+}
+
+/* ==========================================================================
+   11. Base page responsive rules and reduced motion
+   ========================================================================== */
+
+@media (max-width: 1000px) {
+  .container {
+    width: calc(100% - 48px);
+  }
+
+  th,
+td {
+    padding: 10px;
+  }
+}
+
+@media (max-width: 720px) {
+  :root {
+    --section-title-size: 2rem;
+    --subsection-title-size: 1.5rem;
+    scroll-padding-top: 76px;
+  }
+
+  .container {
+    width: calc(100% - 36px);
+  }
+
+  .nav {
+    height: 62px;
+    gap: 15px;
+  }
+
+  .wordmark {
+    font-size: 1.2rem;
+  }
+
+  .hero-body {
+    padding: 36px 0 34px;
+  }
+
+  .project-name {
+    font-size: 4.1rem;
+  }
+
+  .paper-title {
+    font-size: 2rem;
+  }
+
+  .figure-caption {
+    font-size: .9375rem;
+  }
+
+  .summary-section {
+    padding: 42px 0;
+  }
+
+  .abstract {
+    margin-top: 30px;
+  }
+
+  .abstract p {
+    line-height: 1.8;
+  }
+
+  .section {
+    padding-block: 44px;
+  }
+
+  .section-heading {
+    margin-bottom: 26px;
+  }
+
+  .section-heading > p:last-child {
+    font-size: 1rem;
+  }
+
+  .research-finding {
+    gap: 18px;
+    padding: 18px 0;
+    margin-top: 22px;
+  }
+
+  .research-finding p {
+    font-size: .875rem;
+  }
+
+  .research-finding strong {
+    font-size: .9375rem;
+  }
+
+  th,
+td {
+    padding: 10px 9px;
+  }
+
+  .hugsim-results {
+    margin-top: 30px;
+    padding-top: 26px;
+  }
+
+  .citation-section {
+    padding-block: 42px;
+  }
+
+  .footer-content {
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    scroll-behavior: auto;
+  }
+}
+
+/* ==========================================================================
+   12. Qualitative scene selection and HUGSIM video
+   ========================================================================== */
+
+/* Each comparison owns its camera preview and scene selection. */
+.scene-picker {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.scene-camera img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 5px;
+}
+
+.scene-camera figcaption {
+  margin-top: 6px;
+  color: var(--ink);
+  font-size: .8125rem;
+}
+
+.scene-details {
+  min-width: 0;
+}
+
+.scene-details label,
+.rollout-scene-picker label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: .875rem;
+  font-weight: 600;
+}
+
+.scene-select {
+  font: inherit;
+  font-size: 1rem;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid #bac8ce;
+  border-radius: 6px;
+  padding: 8px 12px;
+  min-height: 44px;
+  width: 100%;
+  max-width: 360px;
+}
+
+.scene-select:disabled {
+  color: var(--muted);
+  background: #f2f5f6;
+}
+
+.scene-details p {
+  margin-top: 10px;
+  color: var(--ink);
+  font-size: .875rem;
+}
+
+.rollout-scene-picker {
+  margin-bottom: 24px;
+}
+
+.hugsim-rollout {
+  max-width: 800px;
+  margin-inline: auto;
+}
+
+.hugsim-rollout video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 6px;
+  background: var(--tint);
+}
+
+.hugsim-rollout button:disabled {
+  cursor: default;
+  color: var(--muted);
+}
+
+@media (max-width: 500px) {
+  .scene-picker {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
+/* ==========================================================================
+   13. Interactive BEV player
+   ========================================================================== */
+
+[hidden] {
+  display: none !important;
+}
+
+.bev-player {
+  padding-block: 22px 16px;
+}
+
+/* Scene controls on the left; legend and playback context on the right. */
+.bev-header {
+  display: grid;
+  grid-template-columns: minmax(0, 504px) minmax(0, 1fr);
+  align-items: center;
+  gap: 24px 40px;
+  margin-bottom: 24px;
+}
+
+.bev-header .scene-picker {
+  margin-bottom: 0;
+}
+
+.bev-notes {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.bev-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  font-size: .8125rem;
+}
+
+.bev-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.bev-legend .traffic-key {
+  margin-left: 0;
+}
+
+.bev-notes .source-note {
+  margin-top: 0;
+}
+
+.bev-status {
+  margin-top: 12px;
+  text-align: right;
+  font-size: .8125rem;
+}
+
+.bev-player select,
+.hugsim-rollout select {
+  appearance: none;
+  font: inherit;
+  font-size: .9375rem;
+  font-weight: 600;
+  color: var(--ink);
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%235e6b73' stroke-width='1.5' d='m1 1 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 12px center;
+  padding: 8px 36px 8px 12px;
+  border: 1px solid #bac8ce;
+  border-radius: 6px;
+  min-height: 44px;
+  max-width: 100%;
+}
+
+.bev-player .scene-select,
+.hugsim-rollout .scene-select {
+  width: 240px;
+  max-width: 100%;
+}
+
+/* --bev-columns is set by bev-player.js for the selected comparison. */
+
+.bev-views {
+  display: grid;
+  grid-template-columns: repeat(var(--bev-columns, 3), minmax(0, 1fr));
+  gap: 18px;
+}
+
+.bev-views figure {
+  min-width: 0;
+}
+
+.bev-views figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 0 0 10px;
+}
+
+.bev-views figcaption strong {
+  font-size: 1.0625rem;
+}
+
+.bev-views canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #f5f7f6;
+}
+
+.bev-controls {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 26px;
+  margin-top: 20px;
+}
+
+.bev-transport {
+  display: flex;
+  gap: 8px;
+}
+
+.bev-transport button {
+  font-family: inherit;
+  cursor: pointer;
+  min-width: 84px;
+  padding-inline: 18px;
+}
+
+.bev-timeline {
+  min-width: 0;
+}
+
+.bev-time-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.bev-time-label output {
+  color: var(--accent-dark);
+  font-weight: 600;
+}
+
+.bev-timeline input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  margin: 0;
+  height: 30px;
+  cursor: pointer;
+}
+
+.bev-ticks {
+  display: flex;
+  justify-content: space-between;
+  color: var(--ink);
+  font-size: .75rem;
+  margin-top: -3px;
+}
+
+/* Ego and traffic colors are supplied by the native NAVSIM sample palette. */
+
+.bev-key {
+  display: inline-block;
+  width: 10px;
+  height: 15px;
+  border-radius: 2px;
+  border: 1px solid black;
+}
+
+.ego-key {
+  background: var(--bev-ego);
+}
+
+.traffic-key {
+  margin-left: 12px;
+  background: var(--bev-vehicle);
+}
+
+.bev-player :is(button, input, select):focus-visible,
+.hugsim-rollout :is(button, input, select):focus-visible {
+  outline: 3px solid #376ed1;
+  outline-offset: 4px;
+}
+
+@media (max-width: 960px) {
+  .bev-header {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (min-width: 501px) and (max-width: 900px) {
+  .bev-views[data-columns="4"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+
+  /* --bev-columns is set by bev-player.js for the selected comparison. */
+
+  .bev-views {
+    gap: 10px;
+  }
+
+  .bev-views figcaption {
+    display: block;
+  }
+
+  .bev-controls {
+    grid-template-columns: 1fr auto;
+    gap: 16px;
+  }
+
+  .bev-timeline {
+    grid-row: 1;
+    grid-column: 1 / -1;
+  }
+
+}
+
+@media (max-width: 500px) {
+
+  
+  
+  /* --bev-columns is set by bev-player.js for the selected comparison. */
+
+  .bev-views {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .bev-views figcaption {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 3px 12px;
+  }
+
+  .bev-transport {
+    gap: 6px;
+  }
+
+  .bev-transport button {
+    min-width: 68px;
+    padding: 9px 13px;
+    font-size: .875rem;
+  }
+
+  .bev-controls {
+    gap: 12px;
+  }
+
+}
