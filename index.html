@@ -104,7 +104,7 @@
           </div>
           <div class="publication-affiliations">
             <span><sup>1</sup>Boston University</span>
-            <span><sup>2</sup>Bosch Research AI</span>
+            <span><sup>2</sup>Bosch Research</span>
             <span><sup>3</sup>The Ohio State University</span>
           </div>
           <div class="publication-links">
@@ -186,7 +186,7 @@
                 alt="History frames and future tokens enter a GFM with LoRA. Its native camera-pose readout produces future poses, which are converted into a trajectory."
               />
               <figcaption>
-                Learnable future prompts reuse the GFM’s native camera-pose head for planning.
+                Adapting GFM to an effective end-to-end planner through learnable future tokens and direct pose readout. 
               </figcaption>
             </figure>
             <figure class="overview-panel">
@@ -195,10 +195,10 @@
                 src="assets/method/self-distillation.svg"
                 width="340"
                 height="260"
-                alt="A frozen VGGT-Ω teacher receives history and future images. Its camera-pose and depth predictions supervise those of a student that receives the same history image and future tokens, using VGGT-Ω with LoRA."
+                alt="A frozen GFM teacher receives history and future images. Its camera-pose and depth predictions supervise those of a student that receives the same history image and future tokens, using a GFM with LoRA."
               />
               <figcaption>
-                Future-frame geometry provides privileged supervision during training.
+                Frozen GFM with access to future image frames as privileged teacher for training. No trajectory labels needed.
               </figcaption>
             </figure>
             <figure class="overview-panel">
@@ -207,11 +207,10 @@
                 src="assets/method/unposed-data.svg"
                 width="340"
                 height="260"
-                alt="Unposed driving videos sit directly above stage 1, self-distillation, on the left. Expert demonstrations sit above stage 2, planning fine-tuning, on the right. An arrow connects stage 1 to stage 2."
+                alt="In-the-wild driving videos sit directly above stage 1, self-distillation, on the left. Expert demonstrations sit above stage 2, planning fine-tuning, on the right. An arrow connects stage 1 to stage 2."
               />
               <figcaption>
-                Self-distillation on unposed driving videos, followed by fine-tuning on expert
-                demonstrations.
+                Self-distillation with in-the-wild driving videos without trajectory labels, followed by fine-tuning on expert driving demonstrations.
               </figcaption>
             </figure>
           </div>
@@ -225,23 +224,19 @@
         >
           <div class="theme-layout">
             <div class="theme-copy">
-              <div class="section-heading">
-                <h3 id="gfm-planner-title">I. Turning a GFM into a planner</h3>
-                <p>
-                  GeoPlan predicts future camera poses with the geometric foundation model’s native
-                  pose head, instead of adding a separate planning head.
-                </p>
-              </div>
-              <p class="theme-description">
-                The highlighted rows compare GFM + Planning Head with GeoPlan without
-                self-distillation. Neither uses extra training data.
+              <h3 id="gfm-planner-title">I. Turning a GFM into a planner</h3>
+              <p>
+                <strong>Rethinking GFMs for planning</strong> <br>
+                Existing methods treat GFMs as feature extractors followed by additional planning modules.
+                Taking VGGT-&Omega; as our starting point, GeoPlan turns the GFM itself into a planner
+                by introducing learnable future tokens that extend its predictions to future timestamps.
+                Intuitively, this integrates planning into the model itself, allowing effective use of the GFM’s internal features.
               </p>
-              <!-- BEGIN GFM PLANNER RESULT -->
-              <p class="comparison-result">
-                <strong>+0.9 PDMS · +0.4 EPDMS</strong>
-                for GeoPlan relative to GFM + Planning Head.
+              <p>
+                <strong>Simple yet effective</strong> <br>
+                A naïve implementation of a GFM-based planner (GFM + Planning Head) with a transformer planning head added to VGGT-&Omega; already shows strong performance.
+                GeoPlan improves over the naïve implementation while using a more straightforward architecture with no dedicated planning module.
               </p>
-              <!-- END GFM PLANNER RESULT -->
             </div>
             <!-- BEGIN GFM PLANNER COMPARISON -->
             <div class="gfm-comparison" id="planner-comparison">
@@ -252,8 +247,8 @@
                   <tr>
                     <th scope="col">Method</th>
                     <th scope="col">Extra data</th>
-                    <th scope="col">PDMS ↑</th>
-                    <th scope="col">EPDMS ↑</th>
+                    <th scope="col"><span class="metric-result"><span>PDMS ↑</span></span></th>
+                    <th scope="col"><span class="metric-result"><span>EPDMS ↑</span></span></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -271,8 +266,8 @@
                     <td>
                       <span class="extra-data-mark" role="img" aria-label="Uses extra data">✓</span>
                     </td>
-                    <td>85.2</td>
-                    <td>—</td>
+                    <td><span class="metric-result"><span>85.2</span></span></td>
+                    <td><span class="metric-result"><span>—</span></span></td>
                   </tr>
                   <tr class="other-gfm-row">
                     <th scope="row">
@@ -288,8 +283,8 @@
                     <td>
                       <span class="extra-data-mark" role="img" aria-label="Uses extra data">✓</span>
                     </td>
-                    <td>90.3</td>
-                    <td>89.6</td>
+                    <td><span class="metric-result"><span>90.3</span></span></td>
+                    <td><span class="metric-result"><span>89.6</span></span></td>
                   </tr>
                   <tr class="other-gfm-row">
                     <th scope="row">
@@ -305,49 +300,47 @@
                     <td>
                       <span class="extra-data-mark" role="img" aria-label="Uses extra data">✓</span>
                     </td>
-                    <td>—</td>
-                    <td>90.7</td>
+                    <td><span class="metric-result"><span>—</span></span></td>
+                    <td><span class="metric-result"><span>90.7</span></span></td>
                   </tr>
                   <tr class="focus-row">
                     <th scope="row">GFM + Planning Head</th>
                     <td>
                       <span class="extra-data-mark" role="img" aria-label="No extra data">✗</span>
                     </td>
-                    <td>88.0</td>
-                    <td>88.7</td>
+                    <td><span class="metric-result"><span>88.0</span></span></td>
+                    <td><span class="metric-result"><span>88.7</span></span></td>
                   </tr>
                   <tr class="focus-row">
                     <th scope="row">GeoPlan</th>
                     <td>
                       <span class="extra-data-mark" role="img" aria-label="No extra data">✗</span>
                     </td>
-                    <td>88.9</td>
-                    <td>89.1</td>
+                    <td><span class="metric-result"><span>88.9</span><span class="metric-gain" title="PDMS gain relative to GFM + Planning Head">(+0.9)</span></span></td>
+                    <td><span class="metric-result"><span>89.1</span><span class="metric-gain" title="EPDMS gain relative to GFM + Planning Head">(+0.4)</span></span></td>
                   </tr>
                   <tr>
                     <th scope="row">GeoPlan + SD (NAVSIM)</th>
                     <td>
                       <span class="extra-data-mark" role="img" aria-label="No extra data">✗</span>
                     </td>
-                    <td>89.6</td>
-                    <td>89.8</td>
+                    <td><span class="metric-result"><span>89.6</span></span></td>
+                    <td><span class="metric-result"><span>89.8</span></span></td>
                   </tr>
                   <tr>
                     <th scope="row">GeoPlan + SD (OpenDV)</th>
                     <td>
                       <span class="extra-data-mark" role="img" aria-label="Uses extra data">✓</span>
                     </td>
-                    <td>91.0</td>
-                    <td>91.1</td>
+                    <td><span class="metric-result"><span>91.0</span></span></td>
+                    <td><span class="metric-result"><span>91.1</span></span></td>
                   </tr>
                 </tbody>
               </table>
               <!-- prettier-ignore -->
               <p class="source-note" id="planner-comparison-note">
-                Table 1 in the paper. GFM: geometric foundation model. SD: self-distillation. Extra
-                data indicates training on data other than
-                <code>navtrain</code>. GeoPlan is denoted as “Ours” in the paper. Higher PDMS and EPDMS are better; a
-                dash indicates an unreported score.
+                SD: self-distillation. Extra data indicates training on data other than
+                <code>navtrain</code>.
               </p>
             </div>
             <!-- END GFM PLANNER COMPARISON -->
@@ -362,24 +355,18 @@
         >
           <div class="theme-layout">
             <div class="theme-copy">
-              <div class="section-heading">
-                <h3 id="self-distillation-title">II. Self-distillation</h3>
-                <p>
-                  A frozen teacher processes observed and future frames to supervise a student that
-                  receives only observed frames and future prompts.
-                </p>
-              </div>
-              <p class="theme-description">
-                Camera poses, depth maps, and derived 3D points provide privileged supervision
-                during training. The highlighted rows compare GeoPlan with and without
-                self-distillation on NAVSIM, without extra training data.
+              <h3 id="self-distillation-title">II. Self-distillation</h3>
+              <p>
+                <strong>Learning from a privileged teacher</strong> <br>
+                The architectural compatibility between GeoPlan and the underlying GFM enables self-distillation.
+                A frozen teacher processes observed and future frames to supervise a student that receives only observed frames and future prompts.
+                Since the teacher’s output encodes the future state of an expert demonstration, this task serves as a proxy for imitation learning up to scale.
               </p>
-              <!-- BEGIN GFM SD RESULT -->
-              <p class="comparison-result">
-                <strong>+0.7 PDMS · +0.7 EPDMS</strong>
-                for GeoPlan + SD (NAVSIM) relative to GeoPlan.
+              <p>
+                <strong>Improved planning with no additional data</strong> <br>
+                Self-distillation on the NAVSIM <code>navtrain</code> split before fine-tuning on labeled trajectories boosts performance without additional data or annotations.
+                With self-distillation, GeoPlan is competitive with geometry-based methods that use additional driving-specific training data.
               </p>
-              <!-- END GFM SD RESULT -->
             </div>
             <!-- BEGIN GFM SD COMPARISON -->
             <div class="gfm-comparison" id="sd-comparison">
@@ -390,8 +377,8 @@
                   <tr>
                     <th scope="col">Method</th>
                     <th scope="col">Extra data</th>
-                    <th scope="col">PDMS ↑</th>
-                    <th scope="col">EPDMS ↑</th>
+                    <th scope="col"><span class="metric-result"><span>PDMS ↑</span></span></th>
+                    <th scope="col"><span class="metric-result"><span>EPDMS ↑</span></span></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -409,8 +396,8 @@
                     <td>
                       <span class="extra-data-mark" role="img" aria-label="Uses extra data">✓</span>
                     </td>
-                    <td>85.2</td>
-                    <td>—</td>
+                    <td><span class="metric-result"><span>85.2</span></span></td>
+                    <td><span class="metric-result"><span>—</span></span></td>
                   </tr>
                   <tr class="other-gfm-row">
                     <th scope="row">
@@ -426,8 +413,8 @@
                     <td>
                       <span class="extra-data-mark" role="img" aria-label="Uses extra data">✓</span>
                     </td>
-                    <td>90.3</td>
-                    <td>89.6</td>
+                    <td><span class="metric-result"><span>90.3</span></span></td>
+                    <td><span class="metric-result"><span>89.6</span></span></td>
                   </tr>
                   <tr class="other-gfm-row">
                     <th scope="row">
@@ -443,49 +430,47 @@
                     <td>
                       <span class="extra-data-mark" role="img" aria-label="Uses extra data">✓</span>
                     </td>
-                    <td>—</td>
-                    <td>90.7</td>
+                    <td><span class="metric-result"><span>—</span></span></td>
+                    <td><span class="metric-result"><span>90.7</span></span></td>
                   </tr>
                   <tr>
                     <th scope="row">GFM + Planning Head</th>
                     <td>
                       <span class="extra-data-mark" role="img" aria-label="No extra data">✗</span>
                     </td>
-                    <td>88.0</td>
-                    <td>88.7</td>
+                    <td><span class="metric-result"><span>88.0</span></span></td>
+                    <td><span class="metric-result"><span>88.7</span></span></td>
                   </tr>
                   <tr class="focus-row">
                     <th scope="row">GeoPlan</th>
                     <td>
                       <span class="extra-data-mark" role="img" aria-label="No extra data">✗</span>
                     </td>
-                    <td>88.9</td>
-                    <td>89.1</td>
+                    <td><span class="metric-result"><span>88.9</span></span></td>
+                    <td><span class="metric-result"><span>89.1</span></span></td>
                   </tr>
                   <tr class="focus-row">
                     <th scope="row">GeoPlan + SD (NAVSIM)</th>
                     <td>
                       <span class="extra-data-mark" role="img" aria-label="No extra data">✗</span>
                     </td>
-                    <td>89.6</td>
-                    <td>89.8</td>
+                    <td><span class="metric-result"><span>89.6</span><span class="metric-gain" title="PDMS gain relative to GeoPlan">(+0.7)</span></span></td>
+                    <td><span class="metric-result"><span>89.8</span><span class="metric-gain" title="EPDMS gain relative to GeoPlan">(+0.7)</span></span></td>
                   </tr>
                   <tr>
                     <th scope="row">GeoPlan + SD (OpenDV)</th>
                     <td>
                       <span class="extra-data-mark" role="img" aria-label="Uses extra data">✓</span>
                     </td>
-                    <td>91.0</td>
-                    <td>91.1</td>
+                    <td><span class="metric-result"><span>91.0</span></span></td>
+                    <td><span class="metric-result"><span>91.1</span></span></td>
                   </tr>
                 </tbody>
               </table>
               <!-- prettier-ignore -->
               <p class="source-note" id="sd-comparison-note">
-                Table 1 in the paper. GFM: geometric foundation model. SD: self-distillation. Extra
-                data indicates training on data other than
-                <code>navtrain</code>. GeoPlan is denoted as “Ours” in the paper. Higher PDMS and EPDMS are better; a
-                dash indicates an unreported score.
+                SD: self-distillation. Extra data indicates training on data other than
+                <code>navtrain</code>.
               </p>
             </div>
             <!-- END GFM SD COMPARISON -->
@@ -500,24 +485,17 @@
         >
           <div class="theme-layout">
             <div class="theme-copy">
-              <div class="section-heading">
-                <h3 id="unposed-data-title">III. Using unposed driving data</h3>
-                <p>
-                  Privileged self-distillation enables pretraining on OpenDV videos without
-                  camera-pose or trajectory annotations.
-                </p>
-              </div>
-              <p class="theme-description">
-                The highlighted rows compare GeoPlan + SD (OpenDV) with GeoPlan without
-                self-distillation or extra data. This comparison includes both self-distillation and
-                additional video pretraining.
+              <h3 id="unposed-data-title">III. Using unposed driving data</h3>
+              <p>
+                <strong>Using diverse in-the-wild data</strong> <br>
+                Driving benefits from data from diverse scenarios, yet not all datasets are created with planning in mind. Many lack recorded trajectories.
+                Since self-distillation does not require trajectory recordings, it enables training on these unposed driving videos.
               </p>
-              <!-- BEGIN GFM UNPOSED RESULT -->
-              <p class="comparison-result">
-                <strong>+2.1 PDMS · +2.0 EPDMS</strong>
-                for GeoPlan + SD (OpenDV) relative to GeoPlan.
+              <p>
+                <strong>Better performance with unposed data</strong> <br>
+                By performing self-distillation on OpenDV, a dataset of dashcam videos from the Internet, GeoPlan outperforms our NAVSIM-only variants.
+                GeoPlan with OpenDV also outperforms the other geometry-based methods in the table, which use extra training data, including datasets more closely aligned with planning, such as nuScenes and OpenScene.
               </p>
-              <!-- END GFM UNPOSED RESULT -->
             </div>
             <!-- BEGIN GFM UNPOSED COMPARISON -->
             <div class="gfm-comparison" id="unposed-comparison">
@@ -528,8 +506,8 @@
                   <tr>
                     <th scope="col">Method</th>
                     <th scope="col">Extra data</th>
-                    <th scope="col">PDMS ↑</th>
-                    <th scope="col">EPDMS ↑</th>
+                    <th scope="col"><span class="metric-result"><span>PDMS ↑</span></span></th>
+                    <th scope="col"><span class="metric-result"><span>EPDMS ↑</span></span></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -547,8 +525,8 @@
                     <td>
                       <span class="extra-data-mark" role="img" aria-label="Uses extra data">✓</span>
                     </td>
-                    <td>85.2</td>
-                    <td>—</td>
+                    <td><span class="metric-result"><span>85.2</span></span></td>
+                    <td><span class="metric-result"><span>—</span></span></td>
                   </tr>
                   <tr class="other-gfm-row">
                     <th scope="row">
@@ -564,8 +542,8 @@
                     <td>
                       <span class="extra-data-mark" role="img" aria-label="Uses extra data">✓</span>
                     </td>
-                    <td>90.3</td>
-                    <td>89.6</td>
+                    <td><span class="metric-result"><span>90.3</span></span></td>
+                    <td><span class="metric-result"><span>89.6</span></span></td>
                   </tr>
                   <tr class="other-gfm-row">
                     <th scope="row">
@@ -581,49 +559,47 @@
                     <td>
                       <span class="extra-data-mark" role="img" aria-label="Uses extra data">✓</span>
                     </td>
-                    <td>—</td>
-                    <td>90.7</td>
+                    <td><span class="metric-result"><span>—</span></span></td>
+                    <td><span class="metric-result"><span>90.7</span></span></td>
                   </tr>
                   <tr>
                     <th scope="row">GFM + Planning Head</th>
                     <td>
                       <span class="extra-data-mark" role="img" aria-label="No extra data">✗</span>
                     </td>
-                    <td>88.0</td>
-                    <td>88.7</td>
+                    <td><span class="metric-result"><span>88.0</span></span></td>
+                    <td><span class="metric-result"><span>88.7</span></span></td>
                   </tr>
                   <tr class="focus-row">
                     <th scope="row">GeoPlan</th>
                     <td>
                       <span class="extra-data-mark" role="img" aria-label="No extra data">✗</span>
                     </td>
-                    <td>88.9</td>
-                    <td>89.1</td>
+                    <td><span class="metric-result"><span>88.9</span></span></td>
+                    <td><span class="metric-result"><span>89.1</span></span></td>
                   </tr>
                   <tr>
                     <th scope="row">GeoPlan + SD (NAVSIM)</th>
                     <td>
                       <span class="extra-data-mark" role="img" aria-label="No extra data">✗</span>
                     </td>
-                    <td>89.6</td>
-                    <td>89.8</td>
+                    <td><span class="metric-result"><span>89.6</span></span></td>
+                    <td><span class="metric-result"><span>89.8</span></span></td>
                   </tr>
                   <tr class="focus-row">
                     <th scope="row">GeoPlan + SD (OpenDV)</th>
                     <td>
                       <span class="extra-data-mark" role="img" aria-label="Uses extra data">✓</span>
                     </td>
-                    <td>91.0</td>
-                    <td>91.1</td>
+                    <td><span class="metric-result"><span>91.0</span><span class="metric-gain" title="PDMS gain relative to GeoPlan">(+2.1)</span></span></td>
+                    <td><span class="metric-result"><span>91.1</span><span class="metric-gain" title="EPDMS gain relative to GeoPlan">(+2.0)</span></span></td>
                   </tr>
                 </tbody>
               </table>
               <!-- prettier-ignore -->
               <p class="source-note" id="unposed-comparison-note">
-                Table 1 in the paper. GFM: geometric foundation model. SD: self-distillation. Extra
-                data indicates training on data other than
-                <code>navtrain</code>. GeoPlan is denoted as “Ours” in the paper. Higher PDMS and EPDMS are better; a
-                dash indicates an unreported score.
+                SD: self-distillation. Extra data indicates training on data other than
+                <code>navtrain</code>.
               </p>
             </div>
             <!-- END GFM UNPOSED COMPARISON -->
@@ -645,6 +621,19 @@
         >
           <div class="section-heading subsection-heading">
             <h3 id="planning-title">Planning performance</h3>
+            <div class="planning-variants">
+              <p>
+                We evaluate open-loop planning on NAVSIM v1 and v2 and closed-loop driving on
+                HUGSIM. We separately compare methods trained with and without additional NAVSIM score supervision.
+              </p>
+              <p>
+                <strong>GeoPlan:</strong> Self-distillation on 600 hours of OpenDV video,
+                followed by fine-tuning on the NAVSIM <code>navtrain</code> split.
+              </p>
+              <p>
+                <strong>GeoPlan + Score:</strong> Extends GeoPlan with optional score supervision.
+              </p>
+            </div>
           </div>
           <!-- BEGIN BENCHMARK TABLES -->
           <div class="navsim-results">
@@ -1082,6 +1071,7 @@
               <p class="source-note" id="nav1-metrics">
                 † Official checkpoint evaluated on NAVSIM v1.1. Geom. Based: uses geometric
                 priors from GFMs. Score Sup.: uses NAVSIM PDMS/EPDMS scores during training.
+                Bold and underlined values indicate the best and second-best results, respectively.
               </p>
             </div>
             <div
@@ -1387,6 +1377,7 @@
               <p class="source-note" id="nav2-metrics">
                 † Official checkpoint evaluated on NAVSIM v2.2. Geom. Based: uses geometric
                 priors from GFMs. Score Sup.: uses NAVSIM PDMS/EPDMS scores during training.
+                Bold and underlined values indicate the best and second-best results, respectively.
               </p>
             </div>
           </div>
@@ -1397,6 +1388,7 @@
                 Zero-shot evaluation on 345 pre-challenge test scenarios, with results by difficulty
                 level and overall averages.
               </p>
+              <p class="example-link"><a href="#hugsim">View HUGSIM rollouts</a></p>
             </div>
             <div class="hugsim-table-block">
               <div
@@ -1558,27 +1550,18 @@
           </div>
           <!-- END BENCHMARK TABLES -->
 
-          <p class="example-link"><a href="#hugsim">View HUGSIM rollouts</a></p>
         </section>
 
         <!-- Label efficiency -->
         <section id="label-efficiency" class="subsection" aria-labelledby="efficiency-title">
           <div class="label-efficiency-layout">
             <div class="label-efficiency-copy">
-              <div class="section-heading">
-                <h3 id="efficiency-title">Label efficiency</h3>
-                <p>Comparison with PWM and Drive-JEPA across labeled training-log budgets.</p>
-              </div>
-              <div class="research-finding">
-                <p>
-                  At 10% of labeled training logs, GeoPlan obtains 89.4 PDMS, compared with 89.2 for
-                  Drive-JEPA at 100% in the controlled label-budget experiment.
-                </p>
-              </div>
-              <p class="source-note">
-                Controlled label-budget experiments from the paper. All methods use the same
-                log-level subsets. Higher is better; the horizontal axis is logarithmic. Lines
-                connect the five evaluated budgets.
+              <h3 id="efficiency-title">Label efficiency</h3>
+              <p>Comparison with PWM and Drive-JEPA using the same labeled-data subsets.</p>
+              <p>
+                Using only 10% of the labeled training logs, GeoPlan achieves performance comparable
+                to Drive-JEPA and PWM trained on the full set. GeoPlan learns to drive with hours
+                instead of days of planning-specific driving data.
               </p>
               <p class="example-link"><a href="#baseline-examples">View qualitative examples</a></p>
             </div>
@@ -1605,17 +1588,12 @@
           <div class="theme-layout">
             <div class="theme-copy">
               <div class="section-heading">
-                <h3 id="scaling-title">Pretraining scale</h3>
+                <h3 id="scaling-title">Scaling unposed data</h3>
                 <p>
-                  OpenDV pretraining budgets of 0, 24, 120, and 600 hours, followed by fine-tuning
-                  at five labeled training-log budgets.
+                  Pretraining on more OpenDV video improves planning performance across labeled-data
+                  budgets, with the largest gains when labels are scarce.
                 </p>
               </div>
-              <p class="source-note">
-                Zero hours denotes the baseline without self-distillation; the other curves use
-                OpenDV self-distillation. The horizontal axis is logarithmic. Lines connect the five
-                evaluated budgets.
-              </p>
               <p class="example-link"><a href="#examples">View qualitative examples</a></p>
             </div>
             <figure class="scaling-figure">

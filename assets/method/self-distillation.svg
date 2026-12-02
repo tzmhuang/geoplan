@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 260" role="img" aria-labelledby="title desc">
   <title id="title">Privileged self-distillation</title>
-  <desc id="desc">The frozen VGGT-Ω teacher receives history and future images from the paper's Figure 2. The student receives the same history image and learnable future tokens, using VGGT-Ω with LoRA. Both models predict camera poses and depth. A returning distillation arrow shows the teacher’s predictions supervising the student’s predictions.</desc>
+  <desc id="desc">The frozen GFM teacher receives history and future images from the paper's Figure 2. The student receives the same history image and learnable future tokens, using a GFM with LoRA. Both models predict camera poses and depth. A returning distillation arrow shows the teacher’s predictions supervising the student’s predictions.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M1 1L7 4 1 7" fill="none" stroke="#7b8c94" stroke-width="1.2"/>
@@ -49,10 +49,10 @@
     </g>
     <rect x="16" y="105" width="132" height="51" rx="6" fill="#fff" stroke="#bac8ce"/>
     <text x="82" y="126" font-weight="600">Teacher</text>
-    <text x="82" y="147">Frozen VGGT-Ω</text>
+    <text x="82" y="147">Frozen GFM</text>
     <rect x="192" y="105" width="132" height="51" rx="6" fill="#edf6fa" stroke="#a2cde2"/>
     <text x="258" y="126" font-weight="600">Student</text>
-    <text x="258" y="147">VGGT-Ω + <tspan font-weight="700">LoRA</tspan></text>
+    <text x="258" y="147">GFM + <tspan font-weight="700">LoRA</tspan></text>
 
     <g fill="none" stroke="#7b8c94" stroke-width="1.2" marker-end="url(#arrow)">
       <path d="M82 162V175"/>

@@ -415,6 +415,8 @@ h4 {
 
 .subsection > h3,
 .subsection .section-heading > h3,
+.theme-section .theme-copy > h3,
+.label-efficiency-copy > h3,
 .method-overview > .section-heading > h3 {
   font-size: var(--subsection-title-size);
   font-weight: 600;
@@ -423,10 +425,6 @@ h4 {
 .example-link {
   margin-top: 18px;
   font-size: .9375rem;
-}
-
-#planning-performance > .example-link {
-  text-align: center;
 }
 
 .section-heading {
@@ -458,6 +456,14 @@ main > section > .section-heading > h2,
 .navsim-results > h4 {
   max-width: none;
   margin-inline: 0;
+}
+
+.planning-variants {
+  margin: 16px 0 0;
+}
+
+.planning-variants > p + p {
+  margin-top: 8px;
 }
 
 .overview-grid {
@@ -521,15 +527,10 @@ main > section > .section-heading > h2,
   align-items: start;
 }
 
-.label-efficiency-copy .section-heading {
-  text-align: left;
-  margin-bottom: 24px;
-}
-
-.label-efficiency-copy .research-finding {
-  border: 0;
-  padding: 0;
-  margin-top: 0;
+.label-efficiency-copy > p {
+  margin-top: 20px;
+  font-size: 1rem;
+  color: var(--ink);
 }
 
 .label-efficiency-figure {
@@ -554,26 +555,6 @@ main > section > .section-heading > h2,
     grid-template-columns: 1fr;
     gap: 28px;
   }
-}
-
-.research-finding {
-  display: flex;
-  align-items: center;
-  gap: 28px;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  padding: 22px 0;
-  margin-top: 25px;
-}
-
-.research-finding p {
-  color: var(--ink);
-  font-size: .9375rem;
-}
-
-.research-finding strong {
-  color: var(--ink);
-  font-size: 1rem;
 }
 
 /* ==========================================================================
@@ -738,9 +719,28 @@ main > section > .section-heading > h2,
   text-align: center;
 }
 
-.theme-description {
-  margin: 0 0 24px;
-  color: var(--ink);
+/* Headers and scores share a centered slot; gains have a separate right slot. */
+.gfm-comparison .metric-result {
+  display: inline-grid;
+  grid-template-columns: 2.25em 2.8em;
+  column-gap: .35em;
+  align-items: baseline;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.gfm-comparison .metric-result > span:first-child {
+  justify-self: center;
+}
+
+.gfm-comparison th .metric-result,
+.gfm-comparison th .metric-result > span {
+  font-weight: inherit;
+}
+
+.gfm-comparison .metric-gain {
+  text-align: left;
+  font-weight: 400;
 }
 
 .theme-section .gfm-comparison {
@@ -762,6 +762,12 @@ main > section > .section-heading > h2,
   min-width: 0;
 }
 
+.theme-section .theme-copy > p {
+  margin-top: 20px;
+  font-size: 1rem;
+  color: var(--ink);
+}
+
 .theme-copy .section-heading {
   text-align: left;
   margin: 0 0 24px;
@@ -774,6 +780,11 @@ main > section > .section-heading > h2,
 .theme-section .gfm-comparison th,
 .theme-section .gfm-comparison td {
   padding: 6px 8px;
+}
+
+.theme-section .gfm-comparison th:nth-child(2),
+.theme-section .gfm-comparison td:nth-child(2) {
+  padding-right: 28px;
 }
 
 .theme-section .gfm-comparison h3,
@@ -790,11 +801,6 @@ main > section > .section-heading > h2,
 .gfm-comparison .focus-row th,
 .gfm-comparison .focus-row td {
   font-weight: 600;
-}
-
-.comparison-result {
-  margin-top: 18px;
-  font-size: .9375rem;
 }
 
 @media (max-width: 850px) {
@@ -836,6 +842,11 @@ main > section > .section-heading > h2,
 .theme-section .gfm-comparison th,
 .theme-section .gfm-comparison td {
     padding: 6px;
+  }
+
+  .theme-section .gfm-comparison th:nth-child(2),
+  .theme-section .gfm-comparison td:nth-child(2) {
+    padding-right: 12px;
   }
 }
 
@@ -1061,20 +1072,6 @@ td {
 
   .section-heading > p:last-child {
     font-size: 1rem;
-  }
-
-  .research-finding {
-    gap: 18px;
-    padding: 18px 0;
-    margin-top: 22px;
-  }
-
-  .research-finding p {
-    font-size: .875rem;
-  }
-
-  .research-finding strong {
-    font-size: .9375rem;
   }
 
   th,
