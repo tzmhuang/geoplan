@@ -348,6 +348,17 @@ h4 {
   background: var(--tint);
 }
 
+.publication-links [aria-disabled="true"],
+.nav-publication-links [aria-disabled="true"] {
+  color: var(--muted);
+  cursor: default;
+  text-decoration: none;
+}
+
+.publication-links .secondary[aria-disabled="true"]:hover {
+  background: white;
+}
+
 /* ==========================================================================
    05. Captions and source notes
    ========================================================================== */
@@ -1028,6 +1039,13 @@ td {
   .nav {
     height: 62px;
     gap: 15px;
+  }
+
+  .nav-publication-links {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    font-size: .75rem;
   }
 
   .wordmark {
