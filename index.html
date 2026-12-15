@@ -21,7 +21,7 @@
     />
     <title>GeoPlan · Geometric Foundation Model as a Planner</title>
     <link rel="icon" href="assets/branding/favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="styles.css?v=2" />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -62,7 +62,7 @@
                 <ul>
                   <li><a href="#examples">Effect of self-distillation</a></li>
                   <li><a href="#baseline-examples">Label efficiency · 1% labels</a></li>
-                  <li><a href="#hugsim">Closed-loop driving · HUGSIM</a></li>
+                  <li><a href="#closed-loop-driving">Closed-loop driving</a></li>
                 </ul>
               </li>
               <li><a href="#citation">BibTeX</a></li>
@@ -150,7 +150,7 @@
           <h2 id="abstract-title">Abstract</h2>
           <p>
             We propose GeoPlan, a simple approach that directly adapts the geometric foundation
-            model (GFM) VGGT-Ω into an effective end-to-end planner. By reusing the GFM’s
+            model (GFM) VGGT-Ω into an effective end-to-end planner. By reusing the GFM's
             cross-frame processing and camera-pose prediction capabilities, GeoPlan generates future
             trajectories without an additional planning head. Specifically, we introduce learnable
             prompts as placeholders for future image frames, enabling the GFM to predict the
@@ -158,11 +158,20 @@
             coordinate transformation. Architectural compatibility with the original GFM further
             enables privileged self-distillation from its reconstructions of future frames,
             improving planning and enabling pre-training on unposed in-the-wild driving videos.
-            Experiments on NAVSIM v1, NAVSIM v2, and HUGSIM demonstrate competitive planning
-            performance, strong label efficiency, and favorable scaling with video pre-training data
-            across trajectory-label budgets.
+            Experiments on both open-loop and closed-loop benchmarks demonstrate competitive
+            planning performance, strong label efficiency, and favorable scaling with video
+            pre-training data across trajectory-label budgets.
           </p>
         </div>
+        <nav class="abstract-links" aria-label="Quick links">
+          <a href="#results">Experiment results</a>
+          <span aria-hidden="true">·</span>
+          <a href="#method">Method</a>
+          <span aria-hidden="true">·</span>
+          <a href="#qualitative-results">Qualitative examples</a>
+          <span aria-hidden="true">·</span>
+          <a href="#citation">BibTeX</a>
+        </nav>
       </section>
 
       <hr class="section-divider container" />
@@ -611,7 +620,7 @@
       <section id="results" class="section container" aria-labelledby="results-title">
         <div class="section-heading"><h2 id="results-title">Experiment results</h2></div>
 
-        <!-- Benchmarks — NAVSIM v1/v2 and HUGSIM -->
+        <!-- Benchmarks — NAVSIM v1/v2, NavSafe, and HUGSIM -->
         <section
           id="planning-performance"
           class="subsection subsection-first"
@@ -622,7 +631,8 @@
             <div class="planning-variants">
               <p>
                 We evaluate open-loop planning on NAVSIM v1 and v2 and closed-loop driving on
-                HUGSIM. We separately compare methods trained with and without additional NAVSIM score supervision.
+                NavSafe and HUGSIM. We separately compare methods trained with and without
+                additional NAVSIM score supervision.
               </p>
               <p>
                 <strong>GeoPlan:</strong> Self-distillation on 600 hours of OpenDV video,
@@ -1379,6 +1389,151 @@
               </p>
             </div>
           </div>
+          <div class="navsafe-results">
+            <div class="benchmark-intro">
+              <h4 id="navsafe-title">Closed-loop planning on NavSafe</h4>
+              <p>
+                We conduct a zero-shot evaluation of both GeoPlan variants on NavSafe version 0.2.0.
+                Baseline results come from the
+                <a href="https://navsafe-vail.github.io/" target="_blank" rel="noopener noreferrer">official leaderboard</a>.
+              </p>
+              <p class="example-link"><a href="#navsafe">View NavSafe rollouts</a></p>
+            </div>
+            <div class="closed-loop-table-block">
+              <div class="metric-table-scroll" role="region" aria-labelledby="navsafe-title" tabindex="0">
+                <table aria-describedby="navsafe-note">
+                  <caption>NavSafe closed-loop planning results</caption>
+                  <colgroup>
+                    <col class="method-column" />
+                  </colgroup>
+                  <colgroup span="4"></colgroup>
+                  <colgroup span="4"></colgroup>
+                  <thead>
+                    <tr>
+                      <th scope="col" rowspan="2">Method</th>
+                      <th scope="colgroup" colspan="4">Closed-loop metrics</th>
+                      <th scope="colgroup" colspan="4" class="metric-group-start">Closed-loop ability scores</th>
+                    </tr>
+                    <tr>
+                      <th scope="col">DS ↑</th>
+                      <th scope="col">SR ↑</th>
+                      <th scope="col">DE ↑</th>
+                      <th scope="col">Comf. ↑</th>
+                      <th scope="col" class="metric-group-start">TC ↑</th>
+                      <th scope="col">VRUC ↑</th>
+                      <th scope="col">TV ↑</th>
+                      <th scope="col">TI ↑</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th scope="row"><a class="method-link" href="https://github.com/H-EmbodVis/SimWAM" target="_blank" rel="noopener noreferrer">SimWAM-IL</a></th>
+                      <td>58.39 <small>± 0.00</small></td>
+                      <td>42.50 <small>± 0.00</small></td>
+                      <td>157.47 <small>± 0.00</small></td>
+                      <td><strong>96.31</strong> <small>± 0.00</small></td>
+                      <td class="metric-group-start">40.00 <small>± 0.00</small></td>
+                      <td>35.00 <small>± 0.00</small></td>
+                      <td>49.09 <small>± 0.00</small></td>
+                      <td>36.67 <small>± 0.00</small></td>
+                    </tr>
+                    <tr>
+                      <th scope="row"><a class="method-link" href="https://github.com/H-EmbodVis/SimWAM" target="_blank" rel="noopener noreferrer">SimWAM-RL</a></th>
+                      <td>54.90 <small>± 0.00</small></td>
+                      <td>30.36 <small>± 0.00</small></td>
+                      <td>171.23 <small>± 0.00</small></td>
+                      <td>81.64 <small>± 0.00</small></td>
+                      <td class="metric-group-start">33.00 <small>± 0.00</small></td>
+                      <td>22.50 <small>± 0.00</small></td>
+                      <td>30.91 <small>± 0.00</small></td>
+                      <td>30.00 <small>± 0.00</small></td>
+                    </tr>
+                    <tr>
+                      <th scope="row"><a class="method-link" href="https://valeoai.github.io/driving-on-registers/" target="_blank" rel="noopener noreferrer">DrivoR</a></th>
+                      <td>63.14 <small>± 0.00</small></td>
+                      <td>50.71 <small>± 0.00</small></td>
+                      <td>187.74 <small>± 0.00</small></td>
+                      <td>87.77 <small>± 0.00</small></td>
+                      <td class="metric-group-start">52.00 <small>± 0.00</small></td>
+                      <td>27.50 <small>± 0.00</small></td>
+                      <td>58.18 <small>± 0.00</small></td>
+                      <td>50.00 <small>± 0.00</small></td>
+                    </tr>
+                    <tr>
+                      <th scope="row"><a class="method-link" href="https://github.com/NVlabs/GTRS" target="_blank" rel="noopener noreferrer">GTRS-Dense–V2-99</a></th>
+                      <td>64.19 <small>± 0.05</small></td>
+                      <td>51.55 <small>± 0.21</small></td>
+                      <td>164.30 <small>± 0.02</small></td>
+                      <td>95.04 <small>± 0.08</small></td>
+                      <td class="metric-group-start">50.00 <small>± 0.00</small></td>
+                      <td>35.00 <small>± 0.00</small></td>
+                      <td>59.39 <small>± 0.52</small></td>
+                      <td>50.00 <small>± 0.00</small></td>
+                    </tr>
+                    <tr>
+                      <th scope="row"><a class="method-link" href="https://github.com/swc-17/SparseDriveV2" target="_blank" rel="noopener noreferrer">SparseDriveV2</a></th>
+                      <td>64.54 <small>± 0.14</small></td>
+                      <td>51.79 <small>± 0.00</small></td>
+                      <td>162.97 <small>± 0.05</small></td>
+                      <td>93.75 <small>± 0.02</small></td>
+                      <td class="metric-group-start">53.00 <small>± 0.00</small></td>
+                      <td>37.50 <small>± 0.00</small></td>
+                      <td>59.09 <small>± 0.00</small></td>
+                      <td>40.00 <small>± 0.00</small></td>
+                    </tr>
+                    <tr>
+                      <th scope="row"><a class="method-link" href="https://github.com/AFARI-Research/ChainFlow-VLA" target="_blank" rel="noopener noreferrer">ChainFlow-VLA</a></th>
+                      <td>69.98 <small>± 0.99</small></td>
+                      <td>56.79 <small>± 1.79</small></td>
+                      <td><span class="second-best">199.95</span> <small>± 0.80</small></td>
+                      <td>87.30 <small>± 0.82</small></td>
+                      <td class="metric-group-start">58.00 <small>± 1.00</small></td>
+                      <td>37.50 <small>± 0.00</small></td>
+                      <td>67.58 <small>± 3.19</small></td>
+                      <td>38.89 <small>± 1.92</small></td>
+                    </tr>
+                    <tr>
+                      <th scope="row"><a class="method-link" href="https://github.com/kesai-labs/py123d_garage" target="_blank" rel="noopener noreferrer">TransFuser-K1</a></th>
+                      <td>74.22 <small>± 0.74</small></td>
+                      <td>58.21 <small>± 2.47</small></td>
+                      <td>188.02 <small>± 1.07</small></td>
+                      <td>94.28 <small>± 0.69</small></td>
+                      <td class="metric-group-start">64.33 <small>± 5.03</small></td>
+                      <td>43.33 <small>± 3.82</small></td>
+                      <td>63.34 <small>± 2.10</small></td>
+                      <td>38.89 <small>± 5.09</small></td>
+                    </tr>
+                    <tr class="ours-row">
+                      <th scope="row">GeoPlan (Ours)</th>
+                      <td><span class="second-best">81.18</span> <small>± 0.32</small></td>
+                      <td><span class="second-best">74.29</span> <small>± 1.08</small></td>
+                      <td>180.97 <small>± 0.43</small></td>
+                      <td><span class="second-best">96.07</span> <small>± 0.31</small></td>
+                      <td class="metric-group-start"><span class="second-best">83.67</span> <small>± 1.53</small></td>
+                      <td><span class="second-best">64.17</span> <small>± 1.44</small></td>
+                      <td><strong>75.76</strong> <small>± 1.39</small></td>
+                      <td><span class="second-best">51.11</span> <small>± 3.85</small></td>
+                    </tr>
+                    <tr class="ours-row">
+                      <th scope="row">GeoPlan + Score (Ours)</th>
+                      <td><strong>82.35</strong> <small>± 1.10</small></td>
+                      <td><strong>75.36</strong> <small>± 1.63</small></td>
+                      <td><strong>205.58</strong> <small>± 7.94</small></td>
+                      <td>95.73 <small>± 0.48</small></td>
+                      <td class="metric-group-start"><strong>86.33</strong> <small>± 2.52</small></td>
+                      <td><strong>67.50</strong> <small>± 0.00</small></td>
+                      <td><span class="second-best">73.94</span> <small>± 1.89</small></td>
+                      <td><strong>54.45</strong> <small>± 6.94</small></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="source-note" id="navsafe-note">
+                We report the mean ± standard deviation over three random seeds.
+                Bold and underlined values indicate the best and second-best results, respectively.
+              </p>
+            </div>
+          </div>
           <div class="hugsim-results">
             <div class="benchmark-intro">
               <h4 id="hugsim-title">Closed-loop driving on HUGSIM</h4>
@@ -1388,7 +1543,7 @@
               </p>
               <p class="example-link"><a href="#hugsim">View HUGSIM rollouts</a></p>
             </div>
-            <div class="hugsim-table-block">
+            <div class="closed-loop-table-block">
               <div
                 class="metric-table-scroll"
                 role="region"
@@ -1510,7 +1665,7 @@
                       <td><strong>32.5</strong></td>
                       <td>35.7</td>
                     </tr>
-                    <tr class="ours-row hugsim-ours-start">
+                    <tr class="ours-row">
                       <th scope="row">GeoPlan (Ours)</th>
                       <td><span class="second-best">88.3</span></td>
                       <td><span class="second-best">65.8</span></td>
@@ -1656,9 +1811,8 @@
                   />
                   <figcaption>Front camera · start of plan</figcaption>
                 </figure>
-                <div class="scene-details">
-                  <label for="bev-scene">Driving scene</label>
-                  <select id="bev-scene" class="scene-select">
+                <div class="scene-navigation">
+                  <select id="bev-scene" class="scene-select" aria-label="Self-distillation scene">
                     <option value="0">Scene 1</option>
                     <option value="1">Scene 2</option>
                     <option value="2">Scene 3</option>
@@ -1758,9 +1912,8 @@
                   />
                   <figcaption>Front camera · start of plan</figcaption>
                 </figure>
-                <div class="scene-details">
-                  <label for="baseline-scene">Driving scene</label>
-                  <select id="baseline-scene" class="scene-select">
+                <div class="scene-navigation">
+                  <select id="baseline-scene" class="scene-select" aria-label="Label efficiency scene">
                     <option value="0">Scene 1</option>
                     <option value="1">Scene 2</option>
                     <option value="2">Scene 3</option>
@@ -1835,71 +1988,124 @@
           </noscript>
         </section>
 
-        <!-- HUGSIM — Closed-loop front-camera rollouts -->
+        <!-- Closed-loop front-camera rollouts -->
         <section
-          id="hugsim"
+          id="closed-loop-driving"
           class="subsection qualitative-examples"
-          aria-labelledby="hugsim-rollouts-title"
+          aria-labelledby="closed-loop-driving-title"
         >
-          <h3 id="hugsim-rollouts-title">Closed-loop driving on HUGSIM</h3>
+          <h3 id="closed-loop-driving-title">Closed-loop driving</h3>
           <p>
-            Front-camera rollouts of GeoPlan without score supervision on Waymo, KITTI-360,
-            nuScenes, and PandaSet.
+            Front-camera rollouts of GeoPlan in eight NavSafe scenarios and across four HUGSIM
+            datasets. The HUGSIM runs use no score supervision.
           </p>
-          <div class="hugsim-rollout" id="hugsim-player">
-            <div class="rollout-scene-picker">
-              <label for="hugsim-scene">Dataset</label>
-              <select id="hugsim-scene" class="scene-select" disabled>
-                <option value="waymo-398895700423_0_200_medium_02">Waymo</option>
-                <option value="kitti360-0000_1560_1760_medium_00">KITTI-360</option>
-                <option value="nuscenes-scene-0167_medium_00">nuScenes</option>
-                <option value="pandaset-053_medium_02">PandaSet</option>
-              </select>
-            </div>
-            <video
-              id="hugsim-video"
-              controls
-              playsinline
-              muted
-              preload="metadata"
-              width="800"
-              height="450"
-              src="assets/hugsim/waymo-398895700423_0_200_medium_02-front.mp4"
-              poster="assets/hugsim/waymo-398895700423_0_200_medium_02-front.webp"
-              aria-label="GeoPlan closed-loop front-camera rollout on Waymo"
-            >
-              Your browser does not support video playback.
-            </video>
-            <div class="bev-controls" id="hugsim-controls" hidden>
-              <div class="bev-transport">
-                <button class="button secondary" id="hugsim-play" type="button" disabled>
-                  Play
-                </button>
-                <button class="button secondary" id="hugsim-restart" type="button" disabled>
-                  Replay
-                </button>
-              </div>
-              <div class="bev-timeline">
-                <div class="bev-time-label">
-                  <label for="hugsim-time">Time</label>
-                  <output id="hugsim-time-value" for="hugsim-time">0.00 / 40.75 s</output>
+          <div class="rollout-grid">
+            <section id="navsafe" aria-labelledby="navsafe-rollouts-title">
+              <h4 id="navsafe-rollouts-title">NavSafe</h4>
+              <div class="rollout-player" id="navsafe-player">
+                <div class="scene-navigation">
+                  <select id="navsafe-scene" class="scene-select" aria-label="NavSafe scene" disabled>
+                    <option value="54ae4b189e79541b-front">Scene 1</option>
+                    <option value="34ac200e359653b5-front">Scene 2</option>
+                    <option value="0802a51b0a1d512c-front">Scene 3</option>
+                    <option value="2575048779565f0b-front">Scene 4</option>
+                    <option value="a2c2e046132e5596-front">Scene 5</option>
+                    <option value="06b2df49f0455bd0-front">Scene 6</option>
+                    <option value="35cf51dd13d559c0-front">Scene 7</option>
+                    <option value="9eb1dcda60165ae3-front">Scene 8</option>
+                  </select>
                 </div>
-                <input
-                  id="hugsim-time"
-                  type="range"
-                  min="0"
-                  max="40.75"
-                  step="0.25"
-                  value="0"
-                  aria-valuetext="0.00 seconds into a 40.75-second rollout"
-                  disabled
-                />
+                <video
+                  id="navsafe-video"
+                  controls
+                  playsinline
+                  muted
+                  preload="metadata"
+                  width="800"
+                  height="450"
+                  src="assets/navsafe/54ae4b189e79541b-front.mp4"
+                  poster="assets/navsafe/54ae4b189e79541b-front.webp"
+                  aria-label="Closed-loop driving on NavSafe, Scene 1"
+                >
+                  Your browser does not support video playback.
+                </video>
+                <div class="bev-controls" id="navsafe-controls" hidden>
+                  <div class="bev-transport">
+                    <button class="button secondary" id="navsafe-play" type="button" disabled>Play</button>
+                    <button class="button secondary" id="navsafe-restart" type="button" disabled>Replay</button>
+                  </div>
+                  <div class="bev-timeline">
+                    <div class="bev-time-label">
+                      <label for="navsafe-time">Time</label>
+                      <output id="navsafe-time-value" for="navsafe-time">0.00 s</output>
+                    </div>
+                    <input id="navsafe-time" type="range" min="0" max="1" step="0.01" value="0" disabled />
+                  </div>
+                </div>
+                <p class="source-note" id="navsafe-status" role="status" hidden></p>
+                <noscript>
+                  <p class="source-note">Enable JavaScript to select another scene.</p>
+                </noscript>
               </div>
-            </div>
-            <p class="source-note" id="hugsim-status" role="status" hidden></p>
-            <noscript>
-              <p class="source-note">Enable JavaScript to select the other datasets.</p>
-            </noscript>
+            </section>
+
+            <section id="hugsim" aria-labelledby="hugsim-rollouts-title">
+              <h4 id="hugsim-rollouts-title">HUGSIM</h4>
+              <div class="rollout-player" id="hugsim-player">
+                <div class="scene-navigation">
+                  <select id="hugsim-scene" class="scene-select" aria-label="HUGSIM dataset" disabled>
+                    <option value="waymo-398895700423_0_200_medium_02-front">Waymo</option>
+                    <option value="kitti360-0000_1560_1760_medium_00-front">KITTI-360</option>
+                    <option value="nuscenes-scene-0167_medium_00-front">nuScenes</option>
+                    <option value="pandaset-053_medium_02-front">PandaSet</option>
+                  </select>
+                </div>
+                <video
+                  id="hugsim-video"
+                  controls
+                  playsinline
+                  muted
+                  preload="metadata"
+                  width="800"
+                  height="450"
+                  src="assets/hugsim/waymo-398895700423_0_200_medium_02-front.mp4"
+                  poster="assets/hugsim/waymo-398895700423_0_200_medium_02-front.webp"
+                  aria-label="GeoPlan closed-loop front-camera rollout on Waymo"
+                >
+                  Your browser does not support video playback.
+                </video>
+                <div class="bev-controls" id="hugsim-controls" hidden>
+                  <div class="bev-transport">
+                    <button class="button secondary" id="hugsim-play" type="button" disabled>
+                      Play
+                    </button>
+                    <button class="button secondary" id="hugsim-restart" type="button" disabled>
+                      Replay
+                    </button>
+                  </div>
+                  <div class="bev-timeline">
+                    <div class="bev-time-label">
+                      <label for="hugsim-time">Time</label>
+                      <output id="hugsim-time-value" for="hugsim-time">0.00 / 40.75 s</output>
+                    </div>
+                    <input
+                      id="hugsim-time"
+                      type="range"
+                      min="0"
+                      max="40.75"
+                      step="0.25"
+                      value="0"
+                      aria-valuetext="0.00 seconds into a 40.75-second rollout"
+                      disabled
+                    />
+                  </div>
+                </div>
+                <p class="source-note" id="hugsim-status" role="status" hidden></p>
+                <noscript>
+                  <p class="source-note">Enable JavaScript to select the other datasets.</p>
+                </noscript>
+              </div>
+            </section>
           </div>
         </section>
       </section>
@@ -1942,7 +2148,7 @@
     <script src="assets/qualitative-baselines/e0b92501aa5051b1-bev.js" defer></script>
     <!-- END BEV SAMPLES -->
     <script src="bev-player.js" defer></script>
-    <script src="navigation.js" defer></script>
-    <script src="hugsim-player.js" defer></script>
+    <script src="rollout-player.js?v=2" defer></script>
+    <script src="navigation.js?v=2" defer></script>
   </body>
 </html>

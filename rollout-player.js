@@ -1,9 +1,10 @@
-/* One author-selected GeoPlan rollout per dataset; original timing, fixed 1×. */
-(() => {
+/* Each benchmark has its own video, scene selector, and playback controls. */
+document.querySelectorAll('.rollout-player').forEach(player => {
   'use strict';
-  const player = document.getElementById('hugsim-player');
-  if (!player) return;
-  const get = name => player.querySelector(`#hugsim-${name}`);
+  const section = player.closest('section');
+  const benchmark = section.id;
+  const title = section.querySelector('h4').textContent;
+  const get = name => player.querySelector(`#${benchmark}-${name}`);
   const video = get('video');
   const scene = get('scene');
   const play = get('play');
@@ -44,7 +45,7 @@
       await video.play();
       if (version === sourceVersion) status.hidden = true;
     } catch (error) {
-      // Switching datasets or pausing while a play request loads is expected.
+      // Switching scenes or pausing while a play request loads is expected.
       if (version === sourceVersion && error.name !== 'AbortError') {
         showError('Playback could not start. Please try Play again.');
       }
@@ -57,10 +58,10 @@
     play.disabled = restart.disabled = time.disabled = true;
     status.hidden = true;
     const option = scene.selectedOptions[0];
-    const asset = `assets/hugsim/${option.value}-front`;
+    const asset = `assets/${benchmark}/${option.value}`;
     video.poster = `${asset}.webp`;
     video.src = `${asset}.mp4`;
-    video.setAttribute('aria-label', `GeoPlan closed-loop front-camera rollout on ${option.textContent}`);
+    video.setAttribute('aria-label', `Closed-loop driving on ${title}, ${option.label}`);
     video.load();
     updateTime();
     updatePlayback();
@@ -86,7 +87,7 @@
   ['play', 'pause', 'ended'].forEach(event => video.addEventListener(event, updatePlayback));
   video.addEventListener('error', () => {
     play.disabled = restart.disabled = time.disabled = true;
-    showError('This rollout could not be loaded. Select another dataset or reload the page.');
+    showError('This video could not be loaded. Select another scene or reload the page.');
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) video.pause();
@@ -99,4 +100,4 @@
   get('controls').hidden = false;
   if (video.error) video.dispatchEvent(new Event('error'));
   else if (video.readyState >= 1) ready();
-})();
+});

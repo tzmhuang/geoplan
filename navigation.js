@@ -1,4 +1,4 @@
-/* NAVSIM benchmark tabs and section navigation. */
+/* NAVSIM benchmark tabs, scene selection, and section navigation. */
 (() => {
   'use strict';
   const root = document;
@@ -29,6 +29,34 @@
         tabs[next].click();
       });
     });
+  });
+
+  // BEV options are populated by bev-player.js before this script runs.
+  root.querySelectorAll('.scene-select').forEach(select => {
+    const count = select.options.length;
+    if (count < 2) return;
+
+    if (select.id !== 'hugsim-scene') {
+      for (const option of select.options) {
+        option.textContent += ` of ${count}`;
+      }
+    }
+
+    function stepButton(text, step) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = text;
+      button.setAttribute('aria-label', `${text} ${select.getAttribute('aria-label')}`);
+      button.setAttribute('aria-controls', select.id);
+      button.addEventListener('click', () => {
+        select.selectedIndex = (select.selectedIndex + step + count) % count;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      return button;
+    }
+
+    select.before(stepButton('Previous', -1));
+    select.after(stepButton('Next', 1));
   });
 
   root.querySelectorAll('.section-menu a').forEach(link => {
