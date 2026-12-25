@@ -72,8 +72,8 @@
         <!-- prettier-ignore -->
         <a class="wordmark" href="#">Geo<span>Plan</span></a>
         <div class="nav-publication-links">
-          <a role="link" aria-disabled="true" data-paper-link>arXiv (coming soon)</a>
-          <a role="link" aria-disabled="true" data-code-link>Code (coming soon)</a>
+          <a href="https://arxiv.org/abs/2612.41410" target="_blank" rel="noopener noreferrer" data-paper-link>arXiv</a>
+          <a href="https://github.com/tzmhuang/geoplan" target="_blank" rel="noopener noreferrer" data-code-link>Code</a>
         </div>
       </nav>
     </header>
@@ -90,7 +90,7 @@
           <div class="publication-authors">
             <div class="author-row">
               <span><a href="https://tzmhuang.github.io" target="_blank" rel="noopener noreferrer">Zanming Huang</a><sup>1</sup></span>
-              <span><a href="https://www.linkedin.com/in/zixunhuang" target="_blank" rel="noopener noreferrer">Zixun Huang</a><sup>2</sup></span>
+              <span><a href="https://zixunh.github.io" target="_blank" rel="noopener noreferrer">Zixun Huang</a><sup>2</sup></span>
               <span><a href="https://choyingw.github.io/" target="_blank" rel="noopener noreferrer">Cho-Ying Wu</a><sup>2</sup></span>
               <span><a href="https://jinsuyoo.info/" target="_blank" rel="noopener noreferrer">Jinsu Yoo</a><sup>1</sup></span>
               <span><a href="https://henryzhangzhy.github.io/" target="_blank" rel="noopener noreferrer">Hengyuan Zhang</a><sup>2</sup></span>
@@ -110,8 +110,9 @@
           <div class="publication-links">
             <a
               class="button secondary"
-              role="link"
-              aria-disabled="true"
+              href="https://arxiv.org/abs/2612.41410"
+              target="_blank"
+              rel="noopener noreferrer"
               data-paper-link
             >
               <img
@@ -122,12 +123,13 @@
                 alt=""
                 aria-hidden="true"
               />
-              arXiv (coming soon)
+              arXiv
             </a>
             <a
               class="button secondary"
-              role="link"
-              aria-disabled="true"
+              href="https://github.com/tzmhuang/geoplan"
+              target="_blank"
+              rel="noopener noreferrer"
               data-code-link
             >
               <img
@@ -138,7 +140,7 @@
                 alt=""
                 aria-hidden="true"
               />
-              Code (coming soon)
+              Code
             </a>
           </div>
         </div>
@@ -319,7 +321,7 @@
                     <td><span class="metric-result"><span>88.7</span></span></td>
                   </tr>
                   <tr class="focus-row">
-                    <th scope="row">GeoPlan</th>
+                    <th scope="row">GeoPlan (w/o SD)</th>
                     <td>
                       <span class="extra-data-mark" role="img" aria-label="No extra data">✗</span>
                     </td>
@@ -327,7 +329,7 @@
                     <td><span class="metric-result"><span>89.1</span><span class="metric-gain" title="EPDMS gain relative to GFM + Planning Head">(+0.4)</span></span></td>
                   </tr>
                   <tr>
-                    <th scope="row">GeoPlan + SD (NAVSIM)</th>
+                    <th scope="row">GeoPlan (SD on NAVSIM)</th>
                     <td>
                       <span class="extra-data-mark" role="img" aria-label="No extra data">✗</span>
                     </td>
@@ -335,7 +337,7 @@
                     <td><span class="metric-result"><span>89.8</span></span></td>
                   </tr>
                   <tr>
-                    <th scope="row">GeoPlan + SD (OpenDV)</th>
+                    <th scope="row">GeoPlan (SD on OpenDV)</th>
                     <td>
                       <span class="extra-data-mark" role="img" aria-label="Uses extra data">✓</span>
                     </td>
@@ -449,7 +451,7 @@
                     <td><span class="metric-result"><span>88.7</span></span></td>
                   </tr>
                   <tr class="focus-row">
-                    <th scope="row">GeoPlan</th>
+                    <th scope="row">GeoPlan (w/o SD)</th>
                     <td>
                       <span class="extra-data-mark" role="img" aria-label="No extra data">✗</span>
                     </td>
@@ -457,15 +459,15 @@
                     <td><span class="metric-result"><span>89.1</span></span></td>
                   </tr>
                   <tr class="focus-row">
-                    <th scope="row">GeoPlan + SD (NAVSIM)</th>
+                    <th scope="row">GeoPlan (SD on NAVSIM)</th>
                     <td>
                       <span class="extra-data-mark" role="img" aria-label="No extra data">✗</span>
                     </td>
-                    <td><span class="metric-result"><span>89.6</span><span class="metric-gain" title="PDMS gain relative to GeoPlan">(+0.7)</span></span></td>
-                    <td><span class="metric-result"><span>89.8</span><span class="metric-gain" title="EPDMS gain relative to GeoPlan">(+0.7)</span></span></td>
+                    <td><span class="metric-result"><span>89.6</span><span class="metric-gain" title="PDMS gain relative to GeoPlan (w/o SD)">(+0.7)</span></span></td>
+                    <td><span class="metric-result"><span>89.8</span><span class="metric-gain" title="EPDMS gain relative to GeoPlan (w/o SD)">(+0.7)</span></span></td>
                   </tr>
                   <tr>
-                    <th scope="row">GeoPlan + SD (OpenDV)</th>
+                    <th scope="row">GeoPlan (SD on OpenDV)</th>
                     <td>
                       <span class="extra-data-mark" role="img" aria-label="Uses extra data">✓</span>
                     </td>
@@ -578,7 +580,7 @@
                     <td><span class="metric-result"><span>88.7</span></span></td>
                   </tr>
                   <tr class="focus-row">
-                    <th scope="row">GeoPlan</th>
+                    <th scope="row">GeoPlan (w/o SD)</th>
                     <td>
                       <span class="extra-data-mark" role="img" aria-label="No extra data">✗</span>
                     </td>
@@ -586,7 +588,7 @@
                     <td><span class="metric-result"><span>89.1</span></span></td>
                   </tr>
                   <tr>
-                    <th scope="row">GeoPlan + SD (NAVSIM)</th>
+                    <th scope="row">GeoPlan (SD on NAVSIM)</th>
                     <td>
                       <span class="extra-data-mark" role="img" aria-label="No extra data">✗</span>
                     </td>
@@ -594,12 +596,12 @@
                     <td><span class="metric-result"><span>89.8</span></span></td>
                   </tr>
                   <tr class="focus-row">
-                    <th scope="row">GeoPlan + SD (OpenDV)</th>
+                    <th scope="row">GeoPlan (SD on OpenDV)</th>
                     <td>
                       <span class="extra-data-mark" role="img" aria-label="Uses extra data">✓</span>
                     </td>
-                    <td><span class="metric-result"><span>91.0</span><span class="metric-gain" title="PDMS gain relative to GeoPlan">(+2.1)</span></span></td>
-                    <td><span class="metric-result"><span>91.1</span><span class="metric-gain" title="EPDMS gain relative to GeoPlan">(+2.0)</span></span></td>
+                    <td><span class="metric-result"><span>91.0</span><span class="metric-gain" title="PDMS gain relative to GeoPlan (w/o SD)">(+2.1)</span></span></td>
+                    <td><span class="metric-result"><span>91.1</span><span class="metric-gain" title="EPDMS gain relative to GeoPlan (w/o SD)">(+2.0)</span></span></td>
                   </tr>
                 </tbody>
               </table>
@@ -843,7 +845,7 @@
                       <td class="method-flag"><span role="img" aria-label="No">–</span></td>
                       <td class="method-flag"><span role="img" aria-label="No">–</span></td>
                       <td>99.0</td>
-                      <td><span class="second-best">97.1</span></td>
+                      <td>97.1</td>
                       <td><span class="second-best">96.7</span></td>
                       <td><strong>100</strong></td>
                       <td>81.3</td>
@@ -869,6 +871,26 @@
                       <td><strong>100</strong></td>
                       <td>83.0</td>
                       <td>89.2</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">
+                        <a
+                          class="method-link"
+                          href="https://github.com/H-EmbodVis/SimWAM"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          SimWAM-IL
+                        </a>
+                      </th>
+                      <td class="method-flag"><span role="img" aria-label="No">–</span></td>
+                      <td class="method-flag"><span role="img" aria-label="No">–</span></td>
+                      <td>98.6</td>
+                      <td><strong>98.0</strong></td>
+                      <td>95.8</td>
+                      <td><strong>100</strong></td>
+                      <td>84.0</td>
+                      <td><span class="second-best">90.3</span></td>
                     </tr>
                     <tr class="method-group-start geometry-group-start">
                       <th scope="row">
@@ -904,7 +926,7 @@
                       <td class="method-flag"><span role="img" aria-label="Yes">✓</span></td>
                       <td class="method-flag"><span role="img" aria-label="No">–</span></td>
                       <td>98.7</td>
-                      <td><strong>97.9</strong></td>
+                      <td><span class="second-best">97.9</span></td>
                       <td>95.8</td>
                       <td><strong>100</strong></td>
                       <td><span class="second-best">84.3</span></td>
@@ -915,7 +937,7 @@
                       <td class="method-flag"><span role="img" aria-label="Yes">✓</span></td>
                       <td class="method-flag"><span role="img" aria-label="No">–</span></td>
                       <td><strong>99.2</strong></td>
-                      <td><strong>97.9</strong></td>
+                      <td><span class="second-best">97.9</span></td>
                       <td><strong>96.9</strong></td>
                       <td><strong>100</strong></td>
                       <td><strong>84.6</strong></td>
@@ -995,7 +1017,7 @@
                       <td class="method-flag"><span role="img" aria-label="No">–</span></td>
                       <td class="method-flag"><span role="img" aria-label="Yes">✓</span></td>
                       <td>98.5</td>
-                      <td><span class="second-best">98.4</span></td>
+                      <td>98.4</td>
                       <td>95.0</td>
                       <td><span class="second-best">99.9</span></td>
                       <td>88.6</td>
@@ -1018,7 +1040,7 @@
                       <td>98.3</td>
                       <td><strong>96.2</strong></td>
                       <td><strong>100</strong></td>
-                      <td><span class="second-best">89.1</span></td>
+                      <td>89.1</td>
                       <td>93.1</td>
                     </tr>
                     <tr>
@@ -1041,6 +1063,46 @@
                       <td><span class="second-best">99.9</span></td>
                       <td><strong>91.4</strong></td>
                       <td><strong>93.7</strong></td>
+                    </tr>
+                    <tr>
+                      <th scope="row">
+                        <a
+                          class="method-link"
+                          href="https://github.com/H-EmbodVis/SimWAM"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          SimWAM-RL
+                        </a>
+                      </th>
+                      <td class="method-flag"><span role="img" aria-label="No">–</span></td>
+                      <td class="method-flag"><span role="img" aria-label="Yes">✓</span></td>
+                      <td>98.5</td>
+                      <td><strong>99.1</strong></td>
+                      <td><span class="second-best">96.1</span></td>
+                      <td>99.8</td>
+                      <td>86.5</td>
+                      <td>91.9</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">
+                        <a
+                          class="method-link"
+                          href="https://github.com/AFARI-Research/ChainFlow-VLA"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          ChainFlow-VLA
+                        </a>
+                      </th>
+                      <td class="method-flag"><span role="img" aria-label="No">–</span></td>
+                      <td class="method-flag"><span role="img" aria-label="Yes">✓</span></td>
+                      <td>98.8</td>
+                      <td><span class="second-best">98.6</span></td>
+                      <td><span class="second-best">96.1</span></td>
+                      <td><strong>100</strong></td>
+                      <td><span class="second-best">90.8</span></td>
+                      <td><span class="second-best">93.6</span></td>
                     </tr>
                     <tr class="method-group-start geometry-group-start">
                       <th scope="row">
@@ -1070,8 +1132,8 @@
                       <td><strong>99.1</strong></td>
                       <td><span class="second-best">96.1</span></td>
                       <td><strong>100</strong></td>
-                      <td><span class="second-best">89.1</span></td>
-                      <td><span class="second-best">93.2</span></td>
+                      <td>89.1</td>
+                      <td>93.1</td>
                     </tr>
                   </tbody>
                 </table>
@@ -1121,7 +1183,7 @@
                       <th scope="col">NC ↑</th>
                       <th scope="col">DAC ↑</th>
                       <th scope="col">DDC ↑</th>
-                      <th scope="col">TL ↑</th>
+                      <th scope="col">TLC ↑</th>
                       <th scope="col">EP ↑</th>
                       <th scope="col">TTC ↑</th>
                       <th scope="col">LK ↑</th>
@@ -1194,7 +1256,7 @@
                       <td class="method-flag"><span role="img" aria-label="No">–</span></td>
                       <td class="method-flag"><span role="img" aria-label="No">–</span></td>
                       <td><span class="second-best">99.1</span></td>
-                      <td><span class="second-best">96.6</span></td>
+                      <td>96.6</td>
                       <td><span class="second-best">99.6</span></td>
                       <td><strong>99.9</strong></td>
                       <td>87.2</td>
@@ -1203,6 +1265,30 @@
                       <td><strong>98.4</strong></td>
                       <td><strong>87.8</strong></td>
                       <td>89.4</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">
+                        <a
+                          class="method-link"
+                          href="https://github.com/H-EmbodVis/SimWAM"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          SimWAM-IL
+                        </a>
+                      </th>
+                      <td class="method-flag"><span role="img" aria-label="No">–</span></td>
+                      <td class="method-flag"><span role="img" aria-label="No">–</span></td>
+                      <td>98.6</td>
+                      <td><strong>98.0</strong></td>
+                      <td><strong>99.7</strong></td>
+                      <td><strong>99.9</strong></td>
+                      <td><span class="second-best">87.5</span></td>
+                      <td>98.4</td>
+                      <td><span class="second-best">97.9</span></td>
+                      <td><span class="second-best">98.3</span></td>
+                      <td>84.4</td>
+                      <td>90.2</td>
                     </tr>
                     <tr class="method-group-start geometry-group-start">
                       <th scope="row">
@@ -1218,7 +1304,7 @@
                       <td class="method-flag"><span role="img" aria-label="Yes">✓</span></td>
                       <td class="method-flag"><span role="img" aria-label="No">–</span></td>
                       <td>98.7</td>
-                      <td><strong>97.9</strong></td>
+                      <td><span class="second-best">97.9</span></td>
                       <td><strong>99.7</strong></td>
                       <td><strong>99.9</strong></td>
                       <td><strong>87.9</strong></td>
@@ -1242,7 +1328,7 @@
                       <td class="method-flag"><span role="img" aria-label="Yes">✓</span></td>
                       <td class="method-flag"><span role="img" aria-label="No">–</span></td>
                       <td>99.0</td>
-                      <td><strong>97.9</strong></td>
+                      <td><span class="second-best">97.9</span></td>
                       <td><strong>99.7</strong></td>
                       <td><strong>99.9</strong></td>
                       <td>86.7</td>
@@ -1257,7 +1343,7 @@
                       <td class="method-flag"><span role="img" aria-label="Yes">✓</span></td>
                       <td class="method-flag"><span role="img" aria-label="No">–</span></td>
                       <td><strong>99.2</strong></td>
-                      <td><strong>97.9</strong></td>
+                      <td><span class="second-best">97.9</span></td>
                       <td><strong>99.7</strong></td>
                       <td><strong>99.9</strong></td>
                       <td><span class="second-best">87.5</span></td>
@@ -1308,7 +1394,7 @@
                       <td>98.1</td>
                       <td><span class="second-best">99.6</span></td>
                       <td><strong>99.8</strong></td>
-                      <td>91.1</td>
+                      <td><span class="second-best">91.1</span></td>
                       <td>97.3</td>
                       <td>96.9</td>
                       <td><span class="second-best">98.2</span></td>
@@ -1333,7 +1419,7 @@
                       <td><span class="second-best">98.6</span></td>
                       <td><strong>99.7</strong></td>
                       <td><strong>99.8</strong></td>
-                      <td><span class="second-best">91.4</span></td>
+                      <td><strong>91.4</strong></td>
                       <td>97.8</td>
                       <td><strong>97.6</strong></td>
                       <td>97.9</td>
@@ -1372,7 +1458,7 @@
                       <td><strong>99.1</strong></td>
                       <td><strong>99.7</strong></td>
                       <td>99.6</td>
-                      <td><strong>99.1</strong></td>
+                      <td><span class="second-best">91.1</span></td>
                       <td><span class="second-best">98.7</span></td>
                       <td><span class="second-best">97.3</span></td>
                       <td>98.1</td>
@@ -1561,7 +1647,7 @@
                     <tr>
                       <th scope="col" rowspan="2">Method</th>
                       <th scope="colgroup" colspan="5">Route completion (RC) ↑</th>
-                      <th scope="colgroup" colspan="5" class="metric-group-start">HD-score ↑</th>
+                      <th scope="colgroup" colspan="5" class="metric-group-start">HD-Score ↑</th>
                     </tr>
                     <tr>
                       <th scope="col">Easy</th>
@@ -1673,7 +1759,7 @@
                       <td>39.1</td>
                       <td><span class="second-best">56.1</span></td>
                       <td class="metric-group-start"><span class="second-best">77.9</span></td>
-                      <td><span class="second-best">51.2</span></td>
+                      <td><span class="second-best">51.8</span></td>
                       <td><strong>25.9</strong></td>
                       <td>24.5</td>
                       <td><span class="second-best">42.4</span></td>
@@ -1695,7 +1781,7 @@
                 </table>
               </div>
               <p class="source-note" id="hugsim-note">
-                RC: route completion; HD-score: HUGSIM Driving Score. Avg. reports the overall
+                RC: route completion; HD-Score: HUGSIM Driving Score. Avg. reports the overall
                 average from the paper. Higher is better for all metrics; bold and underlined values
                 indicate the best and second-best results, respectively.
               </p>
@@ -2115,10 +2201,14 @@
       <!-- BIBTEX -->
       <section id="citation" class="citation-section container" aria-labelledby="citation-title">
         <h2 id="citation-title">BibTeX</h2>
-        <p>Citation details will be updated when the paper is available.</p>
-        <pre aria-label="BibTeX citation placeholder"><code>@misc{geoplan,
+        <pre aria-label="BibTeX citation"><code>@misc{huang2026geoplan,
   title = {{GeoPlan}: Geometric Foundation Model as a Planner},
-  note = {Publication details forthcoming}
+  author = {Zanming Huang and Zixun Huang and Cho-Ying Wu and Jinsu Yoo and Hengyuan Zhang and Zheda Mai and Xinyu Huang and Wei-Lun Chao and Liu Ren},
+  year = {2026},
+  eprint = {2612.41410},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.CV},
+  url = {https://arxiv.org/abs/2612.41410}
 }</code></pre>
       </section>
     </main>
